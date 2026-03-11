@@ -1,0 +1,147 @@
+'use client';
+import { useCallback, useState } from 'react';
+import { analyzeFile } from '@/lib/api';
+import { AnalyzeResult } from '@/lib/types';
+import { User, Wallet, Globe, Folder, AlertTriangle } from 'lucide-react';
+import FileUploader from '@/components/FileUploader';
+import TabNav from '@/components/TabNav';
+import RiskGauge from '@/components/RiskGauge';
+import MetricCard from '@/components/MetricCard';
+import TrendChart from '@/components/TrendChart';
+import AlertsPanel from '@/components/AlertsPanel';
+import OverviewTab from '@/components/tabs/OverviewTab';
+import TrendTab from '@/components/tabs/TrendTab';
+import RiskAlertsTab from '@/components/tabs/RiskAlertsTab';
+import MerchantTab from '@/components/tabs/MerchantTab';
+import GeographyTab from '@/components/tabs/GeographyTab';
+import ExplorerTab from '@/components/tabs/ExplorerTab';
+import SARGenerator from '@/components/tabs/SARGenerator';
+
+export default function DashboardPage() {
+    const [result, setResult] = useState<AnalyzeResult | null>(null);
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState<string | null>(null);
+    const [fileName, setFileName] = useState('');
+    const [tab, setTab] = useState('overview');
+
+    const handleFile = useCallback(async (file: File) => {
+        setLoading(true); setError(null); setFileName(file.name); setTab('overview');
+        try {
+            setResult(await analyzeFile(file));
+        } catch (e: unknown) {
+            setError(e instanceof Error ? e.message : 'Analysis failed');
+        } finally {
+            setLoading(false);
+        }
+    }, []);
+
+    /* ── No data ── */
+    if (!result && !loading) {
+        return (
+            <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+                {error && (
+                    <div style={{
+                        display: 'flex', alignItems: 'center', gap: 8,
+                        margin: '16px 20px 0',
+                        padding: '10px 16px',
+                        borderRadius: 10,
+                        background: 'rgba(255,77,77,0.1)',
+                        border: '1px solid rgba(255,77,77,0.25)',
+                        color: '#FF4D4D',
+                        fontSize: '0.78rem',
+                    }}>
+                        <AlertTriangle size={16} /> {error}
+                    </div>
+                )}
+                <FileUploader onFile={handleFile} loading={false} />
+            </div>
+        );
+    }
+
+    if (loading) return <FileUploader onFile={handleFile} loading />;
+
+    const { kpis, trend, alerts, cacheKey, trendDaily, trendWeekly, trendMonthly, defaultView, network } = result!;
+
+    const kpiCards = [
+        { label: 'Customer Risk', value: kpis.customerRiskPct, color: '#00FFA3', icon: <User size={24} /> },
+        { label: 'Transaction Risk', value: kpis.transactionRiskPct, color: '#FFA500', icon: <Wallet size={24} /> },
+        { label: 'Geographic Risk', value: kpis.geographicRiskPct, color: '#FF4D4D', icon: <Globe size={24} /> },
+    ];
+
+    const tabCounts: Record<string, number> = {
+        alerts: kpis.high + kpis.medium,
+        sar: kpis.sarCandidates,
+        geography: result!.fatfTransactions?.length ?? 0,
+    };
+
+    return (
+        <div style={{ display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+
+            {/* ── File info bar ── */}
+            <div style={{
+                display: 'flex', alignItems: 'center', gap: 10,
+                padding: '0 20px', height: 36, flexShrink: 0,
+                background: 'rgba(0,255,163,0.03)',
+                borderBottom: '1px solid rgba(0,255,163,0.07)',
+                fontSize: '0.68rem',
+                overflowX: 'auto',
+            }}>
+                <span style={{ color: '#00FFA3', display: 'flex' }}><Folder size={14} /></span>
+                <span style={{ color: '#CFE9E9', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName}</span>
+                <span style={{ color: 'rgba(255,255,255,0.15)' }}>|</span>
+                <span style={{ color: '#5a8a8a' }}>{kpis.total.toLocaleString()} transactions</span>
+                <span style={{ color: 'rgba(255,255,255,0.15)' }}>|</span>
+                <span style={{ color: '#FF4D4D', fontWeight: 700 }}>{kpis.high} HIGH</span>
+                <span style={{ color: '#FFA500', fontWeight: 700 }}>{kpis.medium} MED</span>
+                <span style={{ color: '#00FFA3', fontWeight: 700 }}>{kpis.low} LOW</span>
+                <span style={{ color: '#5a8a8a' }}>·</span>
+                <span style={{ color: '#5a8a8a' }}>Avg score: <strong style={{ color: '#CFE9E9' }}>{kpis.avgScore}</strong></span>
+
+                <button
+                    onClick={() => { setResult(null); setFileName(''); }}
+                    style={{
+                        marginLeft: 'auto', padding: '3px 10px', borderRadius: 6,
+                        background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)',
+                        color: '#5a8a8a', cursor: 'pointer', fontSize: '0.65rem', flexShrink: 0,
+                    }}
+                >
+                    ↑ New file
+                </button>
+            </div>
+
+            {/* ── Tab bar ── */}
+            <TabNav active={tab} onChange={setTab} counts={tabCounts} />
+
+            {/* ── Content area ── */}
+            <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: 20 }}>
+
+                {/* OVERVIEW — gauge + kpi + network + trend + alerts + charts */}
+                {tab === 'overview' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+
+                        {/* Row 1: Gauge (1fr) | KPI stack (1fr) | Alerts Panel (1.5fr) */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)', gap: 14 }}>
+                            <RiskGauge score={Math.round(kpis.avgScore)} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                {kpiCards.map((k, i) => <MetricCard key={k.label} {...k} delay={0.08 + i * 0.06} />)}
+                            </div>
+                            <div style={{ height: '100%', minHeight: 0 }}>
+                                <AlertsPanel alerts={alerts} />
+                            </div>
+                        </div>
+
+                        {/* Row 3: Overview charts + summary table */}
+                        <OverviewTab data={result!} />
+                    </div>
+                )}
+
+                {tab === 'trend' && <TrendTab data={result!} />}
+                {tab === 'alerts' && <RiskAlertsTab data={result!} />}
+                {tab === 'merchant' && <MerchantTab data={result!} />}
+                {tab === 'geography' && <GeographyTab data={result!} />}
+                {tab === 'explorer' && <ExplorerTab data={result!} cacheKey={cacheKey} />}
+                {tab === 'sar' && <SARGenerator data={result!} cacheKey={cacheKey} />}
+            </div>
+        </div>
+    );
+}
