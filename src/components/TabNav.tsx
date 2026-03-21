@@ -1,29 +1,33 @@
 'use client';
 
 import React from 'react';
-import { Home, TrendingUp, AlertTriangle, Store, Globe, Search, FileText } from 'lucide-react';
+import { User, Home, TrendingUp, AlertTriangle, Store, Globe, Search, FileText, Paperclip } from 'lucide-react';
 
 type Tab = { id: string; icon: React.ReactNode; label: string; };
 
 const TABS: Tab[] = [
-    { id: 'overview', icon: <Home size={16} />, label: 'Overview' },
-    { id: 'trend', icon: <TrendingUp size={16} />, label: 'Trend Analysis' },
-    { id: 'alerts', icon: <AlertTriangle size={16} />, label: 'Risk & Alerts' },
-    { id: 'merchant', icon: <Store size={16} />, label: 'Merchant' },
-    { id: 'geography', icon: <Globe size={16} />, label: 'Geography' },
-    { id: 'explorer', icon: <Search size={16} />, label: 'Explorer' },
-    { id: 'sar', icon: <FileText size={16} />, label: 'SAR Generator' },
+    { id: 'customer',  icon: <User size={16} />,          label: 'Customer' },
+    { id: 'overview',  icon: <Home size={16} />,           label: 'Overview' },
+    { id: 'trend',     icon: <TrendingUp size={16} />,     label: 'Trend Analysis' },
+    { id: 'alerts',    icon: <AlertTriangle size={16} />,  label: 'Risk & Alerts' },
+    { id: 'merchant',  icon: <Store size={16} />,          label: 'Merchant' },
+    { id: 'geography', icon: <Globe size={16} />,          label: 'Geography' },
+    { id: 'explorer',  icon: <Search size={16} />,         label: 'Explorer' },
+    { id: 'sar',       icon: <FileText size={16} />,       label: 'SAR Generator' },
 ];
 
-const DANGER_TABS = new Set(['alerts', 'sar']);
+const DANGER_TABS  = new Set(['alerts', 'sar']);
+const BLUE_TABS    = new Set(['customer', 'geography']);
+
 
 interface Props {
     active: string;
     onChange: (id: string) => void;
     counts?: Record<string, number>;
+    onOpenAttachments?: () => void;
 }
 
-export default function TabNav({ active, onChange, counts = {} }: Props) {
+export default function TabNav({ active, onChange, counts = {}, onOpenAttachments }: Props) {
     return (
         <div style={{
             display: 'flex',
@@ -41,7 +45,8 @@ export default function TabNav({ active, onChange, counts = {} }: Props) {
                 const isActive = active === tab.id;
                 const count = counts[tab.id];
                 const isDanger = DANGER_TABS.has(tab.id) && count && count > 0;
-                const accentColor = isDanger ? '#FF4D4D' : '#00FFA3';
+                const isBlue   = BLUE_TABS.has(tab.id);
+                const accentColor = isDanger ? '#FF4D4D' : isBlue ? '#3AA0FF' : '#00FFA3';
 
                 return (
                     <button
@@ -91,6 +96,31 @@ export default function TabNav({ active, onChange, counts = {} }: Props) {
                     </button>
                 );
             })}
+
+            {onOpenAttachments && (
+                <button
+                    onClick={onOpenAttachments}
+                    style={{
+                        marginLeft: 'auto',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: 6,
+                        padding: '6px 14px',
+                        borderRadius: 8,
+                        border: '1px solid rgba(0,255,163,0.3)',
+                        background: 'rgba(0,255,163,0.1)',
+                        color: '#00FFA3',
+                        cursor: 'pointer',
+                        fontSize: '0.75rem',
+                        fontWeight: 700,
+                        transition: 'all 0.15s ease',
+                        whiteSpace: 'nowrap'
+                    }}
+                >
+                    <Paperclip size={14} />
+                    Attachments
+                </button>
+            )}
         </div>
     );
 }
