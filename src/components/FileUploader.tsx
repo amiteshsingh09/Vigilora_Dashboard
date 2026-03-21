@@ -1,6 +1,6 @@
 'use client';
-import { useRef, useState, DragEvent } from 'react';
-import { FolderUp, Loader2 } from 'lucide-react';
+import { useRef, useState, useEffect, DragEvent } from 'react';
+import { FolderUp, Loader2, Cpu, ScanLine, Network, ShieldAlert } from 'lucide-react';
 
 interface Props {
     onFile: (file: File) => void;
@@ -10,6 +10,26 @@ interface Props {
 export default function FileUploader({ onFile, loading }: Props) {
     const inputRef = useRef<HTMLInputElement>(null);
     const [drag, setDrag] = useState(false);
+    const [loadingStep, setLoadingStep] = useState(0);
+
+    const STAGES = [
+        { text: 'Ingesting Transaction Data...', icon: <FolderUp size={24} /> },
+        { text: 'Running Isolation Forest Anomaly Detection...', icon: <ScanLine size={24} /> },
+        { text: 'Calculating SHAP Risk Explanations...', icon: <Cpu size={24} /> },
+        { text: 'Mapping Network Graphs...', icon: <Network size={24} /> },
+        { text: 'Generating SAR Alerts & Finalizing Dashboard...', icon: <ShieldAlert size={24} /> }
+    ];
+
+    useEffect(() => {
+        let interval: NodeJS.Timeout;
+        if (loading) {
+            setLoadingStep(0);
+            interval = setInterval(() => {
+                setLoadingStep(prev => prev < STAGES.length - 1 ? prev + 1 : prev);
+            }, 1200);
+        }
+        return () => clearInterval(interval);
+    }, [loading]);
 
     function handleFile(f: File | undefined) {
         if (f && (f.name.endsWith('.xlsx') || f.name.endsWith('.xls'))) onFile(f);
@@ -35,19 +55,56 @@ export default function FileUploader({ onFile, loading }: Props) {
                 }}>
                 {/* Icon */}
                 <div className="w-20 h-20 rounded-2xl flex items-center justify-center text-4xl"
-                    style={{ background: 'rgba(0,255,163,0.08)', border: '1px solid rgba(0,255,163,0.2)' }}>
-                    {loading ? <Loader2 size={32} className="animate-spin text-[#00FFA3]" /> : <FolderUp size={32} className="text-[#00FFA3]" />}
+                    style={{ 
+                        background: loading ? 'rgba(0,255,163,0.1)' : 'rgba(0,255,163,0.08)', 
+                        border: '1px solid rgba(0,255,163,0.2)',
+                        boxShadow: loading ? '0 0 30px rgba(0,255,163,0.2)' : 'none',
+                        transition: 'all 0.5s ease'
+                    }}>
+                    {loading ? (
+                        <div className="animate-spin" style={{ color: '#00FFA3', animationDuration: '3s' }}>
+                            <Loader2 size={36} />
+                        </div>
+                    ) : (
+                        <FolderUp size={32} className="text-[#00FFA3]" />
+                    )}
                 </div>
 
                 {loading ? (
-                    <>
-                        <p className="text-lg font-bold" style={{ color: '#00FFA3' }}>Analyzing transactions…</p>
-                        <p className="text-sm" style={{ color: '#5a8a8a' }}>Running AML risk scoring engine</p>
-                        {/* Animated progress bar */}
-                        <div className="w-64 rounded-full overflow-hidden" style={{ height: 4, background: 'rgba(255,255,255,0.06)' }}>
-                            <div className="h-full rounded-full animate-pulse" style={{ width: '70%', background: 'linear-gradient(90deg,#00FFA3,#3AA0FF)' }} />
+                    <div className="flex flex-col items-center gap-4 animate-fade-in-up">
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: '#00FFA3' }}>
+                            <span className="animate-pulse">{STAGES[loadingStep].icon}</span>
+                            <p className="text-lg font-bold" style={{ letterSpacing: '0.02em' }}>{STAGES[loadingStep].text}</p>
                         </div>
-                    </>
+                        <p className="text-sm font-medium" style={{ color: '#5a8a8a', fontFamily: 'monospace', letterSpacing: '0.05em' }}>
+                            VIGILORA AML ENGINE {String(loadingStep + 1).padStart(2, '0')}/05
+                        </p>
+                        
+                        {/* Animated progress bar */}
+                        <div className="w-72 overflow-hidden mt-2 relative" style={{ height: 6, background: 'rgba(255,255,255,0.06)', borderRadius: '10px' }}>
+                            <div className="h-full rounded-full transition-all ease-out" 
+                                style={{ 
+                                    width: `${((loadingStep + 1) / STAGES.length) * 100}%`, 
+                                    background: 'linear-gradient(90deg, #00FFA3, #00ffcc)',
+                                    transitionDuration: '1.2s',
+                                    boxShadow: '0 0 10px rgba(0,255,163,0.5)'
+                                }} 
+                            />
+                            {/* Scanning beam effect */}
+                            <div style={{
+                                position: 'absolute', top: 0, left: 0, bottom: 0, width: '40px',
+                                background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent)',
+                                animation: 'scanBeam 1.5s infinite linear'
+                            }}/>
+                        </div>
+
+                        <style dangerouslySetInnerHTML={{__html: `
+                            @keyframes scanBeam {
+                                0% { transform: translateX(-40px); }
+                                100% { transform: translateX(300px); }
+                            }
+                        `}} />
+                    </div>
                 ) : (
                     <>
                         <div>
