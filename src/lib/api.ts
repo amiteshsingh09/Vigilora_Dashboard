@@ -22,3 +22,19 @@ export async function analyzeFile(file: File): Promise<AnalyzeResult> {
 
     return res.json() as Promise<AnalyzeResult>;
 }
+
+/**
+ * Fetch the stored analysis result from the backend (no file upload required).
+ */
+export async function fetchStoredAnalysis(): Promise<AnalyzeResult> {
+    const res = await fetch(`${API_BASE}/api/analyze/stored`, {
+        method: 'GET',
+    });
+
+    if (!res.ok) {
+        const err = await res.json().catch(() => ({ detail: 'Unknown error' }));
+        throw new Error(err.detail ?? `HTTP ${res.status}`);
+    }
+
+    return res.json() as Promise<AnalyzeResult>;
+}

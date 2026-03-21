@@ -237,8 +237,8 @@ export default function OverviewTab({ data }: Props) {
                 ))}
             </div>
 
-            {/* ── Middle row: Donut | Histogram + Sparkline | Summary table ── */}
-            <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr 1fr', gap: 14 }}>
+            {/* ── Middle row: Donut | Summary table ── */}
+            <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: 14 }}>
 
                 {/* Donut */}
                 <div className="glass animate-fade-in-up"
@@ -248,35 +248,6 @@ export default function OverviewTab({ data }: Props) {
                     </p>
                     <div style={{ display: 'flex', justifyContent: 'center' }}>
                         <Donut summary={riskSummary} total={kpis.total} />
-                    </div>
-                </div>
-
-                {/* Score histogram + trend sparkline */}
-                <div className="glass animate-fade-in-up"
-                    style={{ borderRadius: 14, padding: '18px 18px', animationDelay: '0.18s', display: 'flex', flexDirection: 'column', gap: 16 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                        <p className="flex items-center gap-2" style={{ fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00FFA3' }}>
-                            <TrendingUp size={14} /> Score Distribution
-                        </p>
-                        <div style={{ textAlign: 'right' }}>
-                            <p style={{ fontSize: '0.6rem', color: '#5a8a8a' }}>Trend</p>
-                            <Sparkline scores={trendScores} />
-                        </div>
-                    </div>
-                    <Histogram histogram={histogram} />
-
-                    {/* Threshold key */}
-                    <div style={{ display: 'flex', gap: 8, marginTop: 2 }}>
-                        {[['Low', '#00FFA3', '0–30'], ['Medium', '#FFA500', '31–60'], ['High', '#FF4D4D', '61–100']].map(([label, color, range]) => (
-                            <div key={label as string} style={{
-                                flex: 1, padding: '6px 10px', borderRadius: 8,
-                                background: `${color}10`, border: `1px solid ${color}25`,
-                                display: 'flex', flexDirection: 'column', gap: 2,
-                            }}>
-                                <span style={{ fontSize: '0.55rem', color: '#5a8a8a', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{label as string}</span>
-                                <span style={{ fontSize: '0.72rem', fontWeight: 700, color: color as string }}>{range as string}</span>
-                            </div>
-                        ))}
                     </div>
                 </div>
 

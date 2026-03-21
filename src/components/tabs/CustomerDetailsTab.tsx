@@ -141,6 +141,12 @@ function InfoRow({ label, value, mono = false, highlight }: { label: string; val
 }
 
 function buildCustomersFromData(data: AnalyzeResult): CustomerRecord[] {
+  // 1. If the API provides the native customers array, use it directly!
+  if (data.customers && data.customers.length > 0) {
+    return data.customers;
+  }
+
+  // 2. Fallback: Aggregate manually from transactions if the backend hasn't updated yet.
   if (!data.transactions || data.transactions.length === 0) return MOCK_CUSTOMERS;
   
   const recordMap = new Map<string, CustomerRecord>();

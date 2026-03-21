@@ -1,6 +1,7 @@
 'use client';
-import { useCallback, useState } from 'react';
-import { analyzeFile } from '@/lib/api';
+import { useCallback, useState, useEffect, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { analyzeFile, fetchStoredAnalysis } from '@/lib/api';
 import { AnalyzeResult } from '@/lib/types';
 import { User, Wallet, Globe, Folder, AlertTriangle } from 'lucide-react';
 import FileUploader from '@/components/FileUploader';
@@ -19,13 +20,34 @@ import ExplorerTab from '@/components/tabs/ExplorerTab';
 import SARGenerator from '@/components/tabs/SARGenerator';
 import AttachmentsModal from '@/components/dashboard/AttachmentsModal';
 
-export default function DashboardPage() {
+function DashboardContent() {
+    const searchParams = useSearchParams();
+    const autoLoad = searchParams.get('auto');
+
     const [result, setResult] = useState<AnalyzeResult | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [fileName, setFileName] = useState('');
-    const [tab, setTab] = useState('customer');
+    const [tab, setTab] = useState('overview');
     const [showAttachments, setShowAttachments] = useState(false);
+
+    // Auto load from GET API if triggered from the home page
+    useEffect(() => {
+        if (autoLoad === '1' && !result && !loading) {
+            handleStoredAnalysis();
+        }
+    }, [autoLoad]);
+
+    const handleStoredAnalysis = async () => {
+        setLoading(true); setError(null); setFileName('Stored API Data'); setTab('overview');
+        try {
+            setResult(await fetchStoredAnalysis());
+        } catch (e: unknown) {
+            setError(e instanceof Error ? e.message : 'Analysis failed to load from API');
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleFile = useCallback(async (file: File) => {
         setLoading(true); setError(null); setFileName(file.name); setTab('overview');
@@ -72,7 +94,7 @@ export default function DashboardPage() {
     ];
 
     const tabCounts: Record<string, number> = {
-        customer: [...new Set(result!.transactions?.map(t => Object.values(t)[0]))].length,
+        customer: result!.customers?.length ?? [...new Set(result!.transactions?.map(t => Object.values(t)[0]))].length,
         alerts: kpis.high + kpis.medium,
         sar: kpis.sarCandidates,
         geography: result!.fatfTransactions?.length ?? 0,
@@ -145,5 +167,13 @@ export default function DashboardPage() {
 
             <AttachmentsModal isOpen={showAttachments} onClose={() => setShowAttachments(false)} />
         </div>
+    );
+}
+
+export default function DashboardPage() {
+    return (
+        <Suspense fallback={<div style={{ padding: 40, color: '#00FFA3' }}>Loading Dashboard...</div>}>
+            <DashboardContent />
+        </Suspense>
     );
 }

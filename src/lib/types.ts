@@ -50,6 +50,24 @@ export interface SARCandidate {
     allFields: Record<string, unknown>;
 }
 
+export interface CustomerRecord {
+    id: string;
+    name: string;
+    dob: string;
+    joiningDate: string;
+    ssn: string;
+    customerNumber: string;
+    phone: string;
+    email: string;
+    riskScore: number;
+    hasFatf?: boolean;
+    addresses: any[];
+    accounts: any[];
+    work: any;
+    cases: any[];
+    alertHistory: any[];
+}
+
 export interface AnalyzeResult {
     cacheKey: string;
     kpis: KPIs;
@@ -72,4 +90,5 @@ export interface AnalyzeResult {
     sarCandidates: SARCandidate[];
     crossBorderCount: number;
     network?: NetworkData;
+    customers?: CustomerRecord[];
 }

@@ -246,7 +246,7 @@ export default function HomePage() {
     setMyQueue(q => [...q, { ...task, assignedTo: currentUser.id, status: 'In Progress' as const }]);
   };
 
-  const openAlert = () => { router.push('/dashboard'); };
+  const openAlert = () => { router.push('/dashboard?auto=1'); };
 
   // Derived stats
   const totalAlerts = myQueue.length + queue.length + teamMembers.reduce((a, t) => a + t.activeTasks, 0);

@@ -6,8 +6,8 @@ import { User, Home, TrendingUp, AlertTriangle, Store, Globe, Search, FileText, 
 type Tab = { id: string; icon: React.ReactNode; label: string; };
 
 const TABS: Tab[] = [
-    { id: 'customer',  icon: <User size={16} />,          label: 'Customer' },
     { id: 'overview',  icon: <Home size={16} />,           label: 'Overview' },
+    { id: 'customer',  icon: <User size={16} />,          label: 'Customer' },
     { id: 'trend',     icon: <TrendingUp size={16} />,     label: 'Trend Analysis' },
     { id: 'alerts',    icon: <AlertTriangle size={16} />,  label: 'Risk & Alerts' },
     { id: 'merchant',  icon: <Store size={16} />,          label: 'Merchant' },
