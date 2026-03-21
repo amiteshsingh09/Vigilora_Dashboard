@@ -262,22 +262,24 @@ export default function AttachmentsModal({ isOpen, onClose }: Props) {
                     </button>
                 </div>
 
-                {/* Toast Notification Overlay */}
-                {showToast && (
-                    <div style={{
-                        position: 'absolute', top: 20, left: '50%', transform: 'translateX(-50%)',
-                        background: 'rgba(0, 255, 163, 0.15)', border: '1px solid rgba(0, 255, 163, 0.4)',
-                        padding: '12px 24px', borderRadius: '40px', display: 'flex', alignItems: 'center', gap: '10px',
-                        backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0, 255, 163, 0.2)',
-                        animation: 'slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards', zIndex: 1000,
-                    }}>
-                        <CheckCircle size={20} color="#00FFA3" />
-                        <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.02em' }}>
-                            Case Submitted Successfully
-                        </span>
-                    </div>
-                )}
+                {/* This div was holding the toast, removed it from here to place it in the fixed backdrop */}
             </div>
+
+            {/* Toast Notification Overlay */}
+            {showToast && (
+                <div style={{
+                    position: 'fixed', top: '24px', left: '50%', transform: 'translateX(-50%)',
+                    background: 'rgba(0, 255, 163, 0.15)', border: '1px solid rgba(0, 255, 163, 0.4)',
+                    padding: '12px 24px', borderRadius: '40px', display: 'flex', alignItems: 'center', gap: '10px',
+                    backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0, 255, 163, 0.2)',
+                    animation: 'slideDown 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards', zIndex: 999999,
+                }}>
+                    <CheckCircle size={20} color="#00FFA3" />
+                    <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.02em' }}>
+                        Case Submitted Successfully
+                    </span>
+                </div>
+            )}
             
             <style dangerouslySetInnerHTML={{__html: `
                 @keyframes zoomIn {

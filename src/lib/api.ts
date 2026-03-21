@@ -10,7 +10,7 @@ export async function analyzeFile(file: File): Promise<AnalyzeResult> {
     const form = new FormData();
     form.append('file', file);
 
-    const res = await fetch(`${API_BASE}/api/analyze`, {
+    const res = await fetch(`${API_BASE}/analyze`, {
         method: 'POST',
         body: form,
     });
@@ -27,7 +27,7 @@ export async function analyzeFile(file: File): Promise<AnalyzeResult> {
  * Fetch the stored analysis result from the backend (no file upload required).
  */
 export async function fetchStoredAnalysis(): Promise<AnalyzeResult> {
-    const res = await fetch(`${API_BASE}/api/analyze/stored`, {
+    const res = await fetch(`${API_BASE}/analyze/stored`, {
         method: 'GET',
     });
 

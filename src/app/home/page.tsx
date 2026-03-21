@@ -240,10 +240,15 @@ export default function HomePage() {
   // Unassigned queue — manage locally
   const [myQueue, setMyQueue] = useState(myAlerts);
   const [queue, setQueue] = useState(unassignedAlerts);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const assignToMe = (task: AlertTask) => {
     setQueue(q => q.filter(t => t.id !== task.id));
     setMyQueue(q => [...q, { ...task, assignedTo: currentUser.id, status: 'In Progress' as const }]);
+    
+    // Show toast
+    setToastMsg(`Task ${task.ref} successfully assigned to you`);
+    setTimeout(() => setToastMsg(null), 3000);
   };
 
   const openAlert = () => { router.push('/dashboard?auto=1'); };
@@ -454,6 +459,29 @@ export default function HomePage() {
 
       {/* bottom padding */}
       <div style={{ height: 12 }} />
+
+      {/* Global Page Toast */}
+      {toastMsg && (
+        <div style={{
+            position: 'fixed', bottom: '40px', left: '50%', transform: 'translateX(-50%)',
+            background: 'rgba(0, 255, 163, 0.15)', border: '1px solid rgba(0, 255, 163, 0.4)',
+            padding: '12px 24px', borderRadius: '40px', display: 'flex', alignItems: 'center', gap: '10px',
+            backdropFilter: 'blur(12px)', boxShadow: '0 8px 32px rgba(0, 255, 163, 0.2)',
+            animation: 'slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards', zIndex: 999999,
+        }}>
+            <CheckCircle size={20} color="#00FFA3" />
+            <span style={{ color: '#fff', fontSize: '0.9rem', fontWeight: 600, letterSpacing: '0.02em' }}>
+                {toastMsg}
+            </span>
+        </div>
+      )}
+
+      <style dangerouslySetInnerHTML={{__html: `
+        @keyframes slideUp {
+            from { opacity: 0; transform: translate(-50%, 20px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+      `}} />
     </div>
   );
 }
