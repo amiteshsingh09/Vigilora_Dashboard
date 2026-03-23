@@ -8,11 +8,11 @@ type Tab = { id: string; icon: React.ReactNode; label: string; };
 const TABS: Tab[] = [
     { id: 'overview',  icon: <Home size={16} />,           label: 'Overview' },
     { id: 'customer',  icon: <User size={16} />,          label: 'Customer' },
-    { id: 'trend',     icon: <TrendingUp size={16} />,     label: 'Trend Analysis' },
     { id: 'alerts',    icon: <AlertTriangle size={16} />,  label: 'Risk & Alerts' },
+    { id: 'explorer',  icon: <Search size={16} />,         label: 'Transactions' },
+    { id: 'trend',     icon: <TrendingUp size={16} />,     label: 'Trend Analysis' },
     { id: 'merchant',  icon: <Store size={16} />,          label: 'Merchant' },
     { id: 'geography', icon: <Globe size={16} />,          label: 'Geography' },
-    { id: 'explorer',  icon: <Search size={16} />,         label: 'Explorer' },
     { id: 'sar',       icon: <FileText size={16} />,       label: 'SAR Generator' },
 ];
 

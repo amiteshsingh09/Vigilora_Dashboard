@@ -41,10 +41,10 @@ export default function Sidebar() {
           fontSize: '0.85rem', fontWeight: 900, color: '#000',
           boxShadow: '0 0 16px rgba(0,255,163,0.25)',
         }}>
-          V
+          F
         </div>
         <div className="hidden group-hover:flex" style={{ flexDirection: 'column', gap: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>
-          <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', color: '#00FFA3' }}>VIGILORA</span>
+          <span style={{ fontSize: '0.72rem', fontWeight: 800, letterSpacing: '0.12em', color: '#00FFA3' }}>FALCON</span>
           <span style={{ fontSize: '0.58rem', letterSpacing: '0.06em', color: '#5a8a8a', textTransform: 'uppercase' }}>AML Platform</span>
         </div>
       </div>

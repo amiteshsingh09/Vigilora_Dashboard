@@ -77,7 +77,7 @@ export default function FileUploader({ onFile, loading }: Props) {
                             <p className="text-lg font-bold" style={{ letterSpacing: '0.02em' }}>{STAGES[loadingStep].text}</p>
                         </div>
                         <p className="text-sm font-medium" style={{ color: '#5a8a8a', fontFamily: 'monospace', letterSpacing: '0.05em' }}>
-                            VIGILORA AML ENGINE {String(loadingStep + 1).padStart(2, '0')}/05
+                            FALCON AML ENGINE {String(loadingStep + 1).padStart(2, '0')}/05
                         </p>
                         
                         {/* Animated progress bar */}

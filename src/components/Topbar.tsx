@@ -22,7 +22,7 @@ export default function Topbar() {
             {/* ── Left: breadcrumb ── */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexShrink: 0 }}>
                 <span style={{ fontSize: '0.68rem', fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5a8a8a' }}>
-                    AML Operations
+                    Falcon AML Operations
                 </span>
                 <span style={{ color: 'rgba(255,255,255,0.18)', fontSize: '0.65rem' }}>/</span>
                 <span style={{ fontSize: '0.68rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#00FFA3' }}>
@@ -55,36 +55,7 @@ export default function Topbar() {
             {/* ── Right: search + avatar ── */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0 }}>
                 {/* Search */}
-                <div style={{
-                    display: 'flex', alignItems: 'center', gap: 8,
-                    padding: '5px 12px', borderRadius: 8,
-                    background: 'rgba(255,255,255,0.04)',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                }}>
-                    <span style={{ color: '#5a8a8a' }}><Search size={14} /></span>
-                    <input
-                        placeholder="Search transactions…"
-                        style={{
-                            background: 'transparent', border: 'none', outline: 'none',
-                            fontSize: '0.72rem', color: '#CFE9E9', width: 140,
-                        }}
-                    />
-                </div>
-                {/* Notification dot */}
-                <div style={{
-                    position: 'relative', width: 30, height: 30, borderRadius: 8,
-                    background: 'rgba(255,255,255,0.05)',
-                    border: '1px solid rgba(255,255,255,0.07)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    cursor: 'pointer',
-                }}>
-                    <Bell size={16} color="#CFE9E9" />
-                    <span style={{
-                        position: 'absolute', top: 4, right: 4,
-                        width: 6, height: 6, borderRadius: '50%',
-                        background: '#FF4D4D', boxShadow: '0 0 6px #FF4D4D',
-                    }} />
-                </div>
+
                 {/* Avatar */}
                 <div style={{
                     width: 30, height: 30, borderRadius: '50%',

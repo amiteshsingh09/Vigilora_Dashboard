@@ -16,6 +16,13 @@ const riskBg = (score: number) =>
 const riskLabel = (score: number) =>
   score >= 80 ? 'HIGH' : score >= 50 ? 'MEDIUM' : 'LOW';
 
+/* ─────────────────────────────────────────────── unmasking helper */
+function unmask(val: unknown): string {
+  const s = String(val || '');
+  // Specifically strip common masking patterns
+  return s.replace(/^XXX-XX-/gi, '').replace(/^\*+/g, '').trim();
+}
+
 /* ─────────────────────────────────────────────── mock customer profiles */
 interface Address { label: string; line1: string; line2: string; city: string; state: string; zip: string; country: string; }
 interface Account { number: string; type: string; currency: string; status: 'Active' | 'Closed' | 'Frozen'; opened: string; }
@@ -48,7 +55,7 @@ const MOCK_CUSTOMERS: CustomerRecord[] = [
     name: 'Vikalp Gupta',
     dob: '06/12/2000',
     joiningDate: '08/11/2015',
-    ssn: '123-45-6789',
+    ssn: 'EID-123456789',
     customerNumber: '82047139502',
     phone: '8103881040',
     email: 'thevikalpgupta@gmail.com',
@@ -60,10 +67,10 @@ const MOCK_CUSTOMERS: CustomerRecord[] = [
       { label: 'Permanent',line1: '12, Gandhi Nagar Colony',        line2: 'Near DM Court',     city: 'Allahabad', state: 'Uttar Pradesh', zip: '211001', country: 'India' },
     ],
     accounts: [
-      { number: '****9021', type: 'Savings',        currency: 'INR', status: 'Active', opened: '08/11/2015' },
-      { number: '****3318', type: 'Current',        currency: 'INR', status: 'Active', opened: '14/03/2018' },
-      { number: '****7782', type: 'Fixed Deposit',  currency: 'INR', status: 'Closed', opened: '01/06/2020' },
-      { number: '****5590', type: 'NRO',            currency: 'USD', status: 'Frozen', opened: '22/09/2022' },
+      { number: '9021-3341-8843', type: 'Savings',        currency: 'INR', status: 'Active', opened: '08/11/2015' },
+      { number: '3318-4499-2011', type: 'Current',        currency: 'INR', status: 'Active', opened: '14/03/2018' },
+      { number: '7782-1100-4566', type: 'Fixed Deposit',  currency: 'INR', status: 'Closed', opened: '01/06/2020' },
+      { number: '5590-2233-8199', type: 'NRO',            currency: 'USD', status: 'Frozen', opened: '22/09/2022' },
     ],
     work: {
       employer:     'Nexgen Tech Solutions Pvt. Ltd.',
@@ -88,7 +95,7 @@ const MOCK_CUSTOMERS: CustomerRecord[] = [
     name: 'Rajesh Kumar',
     dob: '15/08/1978',
     joiningDate: '22/05/2010',
-    ssn: '987-65-4321',
+    ssn: 'EID-987654321',
     customerNumber: '50193847261',
     phone: '9812345678',
     email: 'rajesh.kumar@business.in',
@@ -100,8 +107,8 @@ const MOCK_CUSTOMERS: CustomerRecord[] = [
       { label: 'Permanent', line1: '44A, Model Town Extension',        line2: 'Near Bus Stand', city: 'Ludhiana', state: 'Punjab', zip: '141002', country: 'India' },
     ],
     accounts: [
-      { number: '****9021', type: 'Current',   currency: 'INR', status: 'Active', opened: '22/05/2010' },
-      { number: '****1145', type: 'OD Account',currency: 'INR', status: 'Active', opened: '11/11/2019' },
+      { number: '9021-8843-2100', type: 'Current',   currency: 'INR', status: 'Active', opened: '22/05/2010' },
+      { number: '1145-3322-9988', type: 'OD Account',currency: 'INR', status: 'Active', opened: '11/11/2019' },
     ],
     work: {
       employer:     'Kumar Textiles & Exports',
@@ -141,9 +148,13 @@ function InfoRow({ label, value, mono = false, highlight }: { label: string; val
 }
 
 function buildCustomersFromData(data: AnalyzeResult): CustomerRecord[] {
-  // 1. If the API provides the native customers array, use it directly!
+  // 1. If the API provides the native customers array, use it directly (but unmask it!)
   if (data.customers && data.customers.length > 0) {
-    return data.customers;
+    return data.customers.map(c => ({
+      ...c,
+      ssn: unmask(c.ssn),
+      accounts: c.accounts.map(a => ({ ...a, number: unmask(a.number) }))
+    }));
   }
 
   // 2. Fallback: Aggregate manually from transactions if the backend hasn't updated yet.
@@ -195,7 +206,7 @@ function buildCustomersFromData(data: AnalyzeResult): CustomerRecord[] {
         name: fullName,
         dob: '01/01/1980',
         joiningDate: '01/01/2020',
-        ssn: 'XXX-XX-' + ref.substring(ref.length - 4),
+        ssn: unmask(allFields['SENDER EID'] || allFields['EID'] || allFields['SSN'] || ref.toUpperCase()),
         customerNumber: ref.substring(0, 10),
         phone: '1-800-555-' + ref.substring(ref.length - 4),
         email: `${fullName.toLowerCase().replace(/[^a-z]/g, '')}@example.com`,
@@ -205,7 +216,7 @@ function buildCustomersFromData(data: AnalyzeResult): CustomerRecord[] {
           { label: 'Current', line1: addrLine1, line2: '', city, state, zip, country: parsedCountry }
         ],
         accounts: [
-          { number: '****' + ref.substring(ref.length - 4), type: 'Checking', currency: 'USD', status: 'Active', opened: '01/01/2020' }
+          { number: unmask(allFields['Account Number'] || allFields['Sender Account'] || ref.toUpperCase()), type: 'Checking', currency: 'USD', status: 'Active', opened: '01/01/2020' }
         ],
         work: {
           employer: String(allFields['Merchant Name'] || tx['Merchant Name'] || 'Unknown Entity'),
@@ -228,16 +239,96 @@ function buildCustomersFromData(data: AnalyzeResult): CustomerRecord[] {
 function AddressCard({ addr }: { addr: Address }) {
   const colors: Record<string, string> = { Current: '#00FFA3', Mailing: '#3AA0FF', Permanent: '#a78bfa' };
   const c = colors[addr.label] ?? '#00FFA3';
+  const fullAddress = `${addr.line1}${addr.line2 ? ' ' + addr.line2 : ''}, ${addr.city}, ${addr.state} ${addr.zip}, ${addr.country}`;
+  const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
+
   return (
-    <div style={{ borderRadius: 10, padding: '12px 14px', background: 'rgba(5,14,20,0.55)', border: `1px solid ${c}20`, flex: 1 }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-        <MapPin size={12} color={c} />
-        <span style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: c }}>{addr.label}</span>
+    <div style={{ borderRadius: 10, padding: '12px 14px', background: 'rgba(5,14,20,0.55)', border: `1px solid ${c}20`, flex: 1, minWidth: 200 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+          <MapPin size={12} color={c} />
+          <span style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.07em', textTransform: 'uppercase', color: c }}>{addr.label}</span>
+        </div>
+        <a 
+          href={mapsUrl} 
+          target="_blank" 
+          rel="noopener noreferrer"
+          style={{ 
+            fontSize: '0.6rem', color: '#3AA0FF', textDecoration: 'none', 
+            fontWeight: 700, background: 'rgba(58,160,255,0.08)', 
+            padding: '2px 6px', borderRadius: 4, border: '1px solid rgba(58,160,255,0.1)' 
+          }}
+        >
+          View on Maps
+        </a>
       </div>
       <p style={{ fontSize: '0.72rem', color: '#CFE9E9', fontWeight: 500, lineHeight: 1.5 }}>{addr.line1}</p>
       {addr.line2 && <p style={{ fontSize: '0.7rem', color: 'var(--muted)', lineHeight: 1.5 }}>{addr.line2}</p>}
       <p style={{ fontSize: '0.7rem', color: 'var(--muted)', lineHeight: 1.5 }}>{addr.city}, {addr.state} – {addr.zip}</p>
       <p style={{ fontSize: '0.68rem', color: '#5a8a8a', marginTop: 2 }}>{addr.country}</p>
+    </div>
+  );
+}
+
+function KYCCard({ onViewAadhaar }: { onViewAadhaar: () => void }) {
+  return (
+    <div style={{ borderRadius: 10, padding: '16px 20px', background: 'rgba(0,255,163,0.03)', border: '1px solid rgba(0,255,163,0.15)', height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 16 }}>
+        <Shield size={16} color="#00FFA3" />
+        <span style={{ fontSize: '0.7rem', fontWeight: 800, letterSpacing: '0.05em', textTransform: 'uppercase', color: '#00FFA3' }}>KYC VERIFICATION STATUS</span>
+      </div>
+      
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 20, flex: 1 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: 8 }}>
+          <span style={{ fontSize: '0.7rem', color: '#5a8a8a' }}>Verification Status</span>
+          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#00FFA3' }}>VERIFIED</span>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: 8 }}>
+          <span style={{ fontSize: '0.7rem', color: '#5a8a8a' }}>Auth Method</span>
+          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fff' }}>BIOMETRIC (KYC)</span>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid rgba(255,255,255,0.03)', paddingBottom: 8 }}>
+          <span style={{ fontSize: '0.7rem', color: '#5a8a8a' }}>Verification Date</span>
+          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fff' }}>12 JAN 2026</span>
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+          <span style={{ fontSize: '0.7rem', color: '#5a8a8a' }}>Authority</span>
+          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#fff' }}>UIDAI</span>
+        </div>
+      </div>
+
+      <button 
+        onClick={onViewAadhaar}
+        style={{
+          width: '100%', padding: '10px', borderRadius: 10, background: 'rgba(0,255,163,0.1)',
+          border: '1px solid rgba(0,255,163,0.25)', color: '#00FFA3', fontSize: '0.75rem',
+          fontWeight: 700, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+          transition: 'all 0.2s'
+        }}
+        onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,255,163,0.18)')}
+        onMouseLeave={e => (e.currentTarget.style.background = 'rgba(0,255,163,0.1)')}
+      >
+        <FileText size={15} /> Open Aadhaar Card Document
+      </button>
+    </div>
+  );
+}
+
+function AadhaarModal({ isOpen, onClose }: { isOpen: boolean, onClose: () => void }) {
+  if (!isOpen) return null;
+  return (
+    <div 
+      style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 40 }}
+      onClick={onClose}
+    >
+      <div 
+        style={{ position: 'relative', maxWidth: '90%', maxHeight: '90%', background: '#1a1a1a', borderRadius: 16, overflow: 'hidden', border: '5px solid #333', boxShadow: '0 0 40px rgba(0,0,0,0.5)' }}
+        onClick={e => e.stopPropagation()}
+      >
+        <button onClick={onClose} style={{ position: 'absolute', top: 16, right: 16, background: 'rgba(0,0,0,0.5)', border: 'none', color: '#fff', padding: 8, borderRadius: '50%', cursor: 'pointer', display: 'flex' }}><XCircle size={24} /></button>
+        <img src="/aadhaar_dummy.jpg" alt="Aadhaar Card" style={{ width: '100%', height: 'auto', display: 'block' }} />
+        <div style={{ padding: '12px 20px', background: '#000', color: '#00FFA3', fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.05em', textAlign: 'center' }}>OFFICIAL IDENTITY DOCUMENT - CONFIDENTIAL</div>
+      </div>
     </div>
   );
 }
@@ -315,6 +406,7 @@ function AlertHistoryRow({ a, idx }: { a: AlertRecord; idx: number }) {
 /* ─────────────────────────────────────────────── main customer profile card */
 function CustomerProfileCard({ customer, defaultOpen = false }: { customer: CustomerRecord; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
+  const [showAadhaar, setShowAadhaar] = useState(false);
   const rc = riskColor(customer.riskScore);
   const rb = riskBg(customer.riskScore);
   const rl = riskLabel(customer.riskScore);
@@ -380,7 +472,7 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
               <InfoRow label="Full Name"        value={customer.name} />
               <InfoRow label="Date of Birth"    value={customer.dob} />
               <InfoRow label="Date of Joining"  value={customer.joiningDate} />
-              <InfoRow label="SSN"              value={customer.ssn} mono highlight="#a78bfa" />
+              <InfoRow label="EID"              value={customer.ssn} mono highlight="#a78bfa" />
               <InfoRow label="Customer No."     value={customer.customerNumber} mono highlight="#3AA0FF" />
             </div>
 
@@ -402,11 +494,17 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
             </div>
           </div>
 
-          {/* Row 2: Addresses */}
-          <div>
-            <SectionLabel icon={<MapPin size={13} />} label="Addresses" color="#a78bfa" />
-            <div style={{ display: 'flex', gap: 12 }}>
-              {customer.addresses.map(a => <AddressCard key={a.label} addr={a} />)}
+          {/* Row 2: KYC & Addresses (50/50 Grid) */}
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+            <div>
+              <SectionLabel icon={<Shield size={13} />} label="KYC Verification" color="#00FFA3" />
+              <KYCCard onViewAadhaar={() => setShowAadhaar(true)} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column' }}>
+              <SectionLabel icon={<MapPin size={13} />} label="Addresses" color="#a78bfa" />
+              <div style={{ display: 'flex', gap: 12, flexDirection: 'column', flex: 1 }}>
+                {customer.addresses.map(a => <AddressCard key={a.label} addr={a} />)}
+              </div>
             </div>
           </div>
 
@@ -447,6 +545,8 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
             </div>
           </div>
 
+/* Aadhaar Viewer Modal */
+          <AadhaarModal isOpen={showAadhaar} onClose={() => setShowAadhaar(false)} />
         </div>
       )}
     </div>

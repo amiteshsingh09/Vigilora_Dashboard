@@ -1,7 +1,7 @@
 'use client';
 import { AnalyzeResult } from '@/lib/types';
 import TrendChart from '@/components/TrendChart';
-import { BarChart2, AlertCircle, Target, FileText, Flag, Globe, TrendingUp, ClipboardList } from 'lucide-react';
+import { BarChart2, AlertCircle, Target, FileText, Flag, Globe, TrendingUp, ClipboardList, Users } from 'lucide-react';
 
 
 interface Props { data: AnalyzeResult; }
@@ -154,6 +154,57 @@ export default function OverviewTab({ data }: Props) {
     const { riskSummary, histogram, kpis, trendDaily, trendWeekly, trendMonthly, defaultView } = data;
     const trendScores = (trendDaily ?? []).map(t => t.score);
     const trendDelta = trendScores.length > 1 ? trendScores[trendScores.length - 1] - trendScores[0] : 0;
+
+    // Compute Top 5 Senders and Receivers
+    const txs = data.transactions || [];
+    
+    // Dynamic column detection (careful to avoid country codes)
+    const allKeys = txs[0] ? Object.keys(txs[0]) : [];
+    
+    // Find Sender Key
+    const senderKey = allKeys.find(k => k === 'Sender Account') || allKeys.find(k => {
+        const lower = k.toLowerCase();
+        return lower.includes('sender') && !lower.includes('country') && !lower.includes('currency') && !lower.includes('type');
+    }) || 'Sender Account';
+
+    // Find Receiver Key
+    const receiverKey = allKeys.find(k => k === 'Receiver Account') || allKeys.find(k => {
+        const lower = k.toLowerCase();
+        return (lower.includes('receiver') || lower.includes('merchant') || lower.includes('beneficiary')) 
+            && !lower.includes('country') && !lower.includes('currency') && !lower.includes('type');
+    }) || 'Receiver Account';
+
+    const amtKey = allKeys.find(k => k === 'Amount') || allKeys.find(k => k.toLowerCase().includes('amount')) || 'amount';
+    const riskLvlKey = allKeys.find(k => k === 'Risk Level') || allKeys.find(k => k.toLowerCase().includes('level')) || 'risk_level';
+    const riskScoreKey = allKeys.find(k => k === 'Risk Score') || allKeys.find(k => k.toLowerCase().includes('score')) || 'xgb_risk';
+
+    const combinedMap = new Map<string, { name: string; role: 'SENDER' | 'RECEIVER'; amount: number; count: number; highRisk: boolean }>();
+
+    txs.forEach((t: any) => {
+        const amtStr = String(t[amtKey] || t.base_amount || t.tx_amount || t.amount || '0').replace(/[^0-9.-]+/g, '');
+        const amount = parseFloat(amtStr) || 0;
+        
+        const riskLevelStr = String(t[riskLvlKey] || t.risk_level || '').toUpperCase();
+        const scoreVal = parseFloat(String(t[riskScoreKey] || t.xgb_risk || '0'));
+        const isHighRisk = riskLevelStr === 'HIGH' || t.is_laundering === 1 || t.is_laundering === '1' || scoreVal > 60 || scoreVal > 0.7;
+
+        const sender = String(t[senderKey] || 'Unknown');
+        const receiver = String(t[receiverKey] || 'Unknown');
+
+        if (sender && sender !== 'Unknown') {
+            const key = `${sender}_SENDER`;
+            const cur = combinedMap.get(key) || { name: sender, role: 'SENDER', amount: 0, count: 0, highRisk: false };
+            combinedMap.set(key, { ...cur, amount: cur.amount + amount, count: cur.count + 1, highRisk: cur.highRisk || isHighRisk });
+        }
+        if (receiver && receiver !== 'Unknown') {
+            const key = `${receiver}_RECEIVER`;
+            const cur = combinedMap.get(key) || { name: receiver, role: 'RECEIVER', amount: 0, count: 0, highRisk: false };
+            combinedMap.set(key, { ...cur, amount: cur.amount + amount, count: cur.count + 1, highRisk: cur.highRisk || isHighRisk });
+        }
+    });
+
+    const topContributors = Array.from(combinedMap.values())
+        .sort((a, b) => b.amount - a.amount).slice(0, 5); // Show top 5
 
     /* KPI banner */
     const bannerCards = [
@@ -322,6 +373,65 @@ export default function OverviewTab({ data }: Props) {
                     monthly={trendMonthly ?? []}
                     defaultView={defaultView ?? 'daily'}
                 />
+            )}
+
+            {/* ── Bottom: Top Contributors Merged View ── */}
+            {topContributors.length > 0 && (
+                <div className="glass animate-fade-in-up" style={{ borderRadius: 14, padding: 20, animationDelay: '0.3s', display: 'flex', flexDirection: 'column', gap: 16 }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid rgba(0,255,163,0.1)', paddingBottom: 12 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span style={{ color: '#00FFA3' }}><Users size={18} /></span>
+                            <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#CFE9E9', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Top 5 Contributors</span>
+                        </div>
+                        <span style={{ fontSize: '0.65rem', color: '#5a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>By Total Transaction Volume</span>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                        {/* Table Header */}
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 2.5fr) 1fr 1fr 1.5fr', gap: 16, padding: '8px 16px', fontSize: '0.65rem', fontWeight: 700, color: '#5a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                            <div>Account / Merchant Name</div>
+                            <div style={{ textAlign: 'center' }}>Role</div>
+                            <div style={{ textAlign: 'right' }}>Tx Count</div>
+                            <div style={{ textAlign: 'right' }}>Total Volume ($)</div>
+                        </div>
+
+                        {/* Table Rows */}
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+                            {topContributors.map((c, i) => (
+                                <div key={`${c.name}_${c.role}`} style={{
+                                    display: 'grid', gridTemplateColumns: 'minmax(120px, 2.5fr) 1fr 1fr 1.5fr', gap: 16,
+                                    padding: '12px 16px', borderRadius: 8,
+                                    background: 'rgba(255,255,255,0.02)',
+                                    alignItems: 'center',
+                                    borderLeft: c.highRisk ? '3px solid #FF4D4D' : '3px solid transparent',
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                                        {c.highRisk && <AlertCircle size={14} color="#FF4D4D" />}
+                                        <span style={{ fontSize: '0.8rem', fontWeight: 700, color: c.highRisk ? '#FF4D4D' : '#CFE9E9', fontFamily: 'monospace', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                                            {c.name}
+                                        </span>
+                                    </div>
+                                    <div style={{ textAlign: 'center' }}>
+                                        <span style={{ 
+                                            fontSize: '0.6rem', fontWeight: 800, padding: '4px 10px', borderRadius: 12, textTransform: 'uppercase',
+                                            background: c.role === 'SENDER' ? 'rgba(58,160,255,0.15)' : 'rgba(0,255,163,0.15)', 
+                                            color: c.role === 'SENDER' ? '#3AA0FF' : '#00FFA3', 
+                                            border: `1px solid ${c.role === 'SENDER' ? '#3AA0FF30' : '#00FFA330'}`
+                                        }}>
+                                            {c.role}
+                                        </span>
+                                    </div>
+                                    <div style={{ textAlign: 'right', fontSize: '0.75rem', color: 'var(--muted)', fontWeight: 600 }}>
+                                        {c.count.toLocaleString()}
+                                    </div>
+                                    <div style={{ textAlign: 'right', fontSize: '0.8rem', fontWeight: 800, color: c.highRisk ? '#FF4D4D' : '#00FFA3', fontVariantNumeric: 'tabular-nums' }}>
+                                        {c.amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </div>
             )}
         </div>
     );

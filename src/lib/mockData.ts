@@ -33,6 +33,18 @@ export interface DayPerf {
   opened: number;
 }
 
+export interface WeeklyPerf {
+  week: string; // e.g. "W1", "W2" or "Feb W1"
+  reviewed: number;
+  accuracy: number; // percentage 0-100
+}
+
+export interface DayPerf {
+  day: string; // e.g. "Mon 10"
+  closed: number;
+  opened: number;
+}
+
 export interface MonthPerf {
   month: string; // e.g. "Oct"
   closed: number;
@@ -48,6 +60,7 @@ export interface PerformanceStats {
   avgResolutionMinPrev: number;   // last month
   daily: DayPerf[];
   monthly: MonthPerf[];
+  weekly: WeeklyPerf[];
 }
 
 // ── Current logged-in user
@@ -61,11 +74,11 @@ export const currentUser = {
 
 // ── My assigned alerts
 export const myAlerts: AlertTask[] = [
-  { id: 'a-101', ref: 'ALT-00143', customer: 'Rajesh Kumar', accountId: 'ACC-9021', riskScore: 91, riskLevel: 'HIGH',   status: 'In Progress',  assignedTo: 'u-001', dateAssigned: '2026-03-19T07:30:00Z', source: 'IBM Dataset', flags: 'Structuring, FATF', ageHours: 12 },
-  { id: 'a-102', ref: 'ALT-00138', customer: 'Meera Shah',   accountId: 'ACC-4412', riskScore: 78, riskLevel: 'HIGH',   status: 'Under Review', assignedTo: 'u-001', dateAssigned: '2026-03-18T14:00:00Z', source: 'TX Monitor',   flags: 'Round-trip, PEP', ageHours: 29 },
-  { id: 'a-103', ref: 'ALT-00131', customer: 'Arjun Bose',   accountId: 'ACC-3308', riskScore: 63, riskLevel: 'MEDIUM', status: 'In Progress',  assignedTo: 'u-001', dateAssigned: '2026-03-18T10:00:00Z', source: 'IBM Dataset', flags: 'Layering', ageHours: 33 },
-  { id: 'a-104', ref: 'ALT-00125', customer: 'Priya Menon',  accountId: 'ACC-7741', riskScore: 72, riskLevel: 'HIGH',   status: 'Escalated',   assignedTo: 'u-001', dateAssigned: '2026-03-17T09:00:00Z', source: 'Compliance', flags: 'Cross-border, Structuring', ageHours: 59 },
-  { id: 'a-105', ref: 'ALT-00119', customer: 'Vikram Nair',  accountId: 'ACC-2291', riskScore: 55, riskLevel: 'MEDIUM', status: 'Under Review', assignedTo: 'u-001', dateAssigned: '2026-03-16T16:00:00Z', source: 'IBM Dataset', flags: 'Velocity', ageHours: 76 },
+  { id: 'a-101', ref: 'ALT-00143', customer: 'Rajesh Kumar', accountId: 'ACC-9021', riskScore: 91, riskLevel: 'HIGH',   status: 'In Progress',  assignedTo: 'u-001', dateAssigned: '2026-03-19T07:30:00Z', source: 'IBM Dataset', flags: 'Structuring, FATF', ageHours: 242 },
+  { id: 'a-102', ref: 'ALT-00138', customer: 'Meera Shah',   accountId: 'ACC-4412', riskScore: 78, riskLevel: 'HIGH',   status: 'Under Review', assignedTo: 'u-001', dateAssigned: '2026-03-18T14:00:00Z', source: 'TX Monitor',   flags: 'Round-trip, PEP', ageHours: 259 },
+  { id: 'a-103', ref: 'ALT-00131', customer: 'Arjun Bose',   accountId: 'ACC-3308', riskScore: 63, riskLevel: 'MEDIUM', status: 'In Progress',  assignedTo: 'u-001', dateAssigned: '2026-03-18T10:00:00Z', source: 'IBM Dataset', flags: 'Layering', ageHours: 263 },
+  { id: 'a-104', ref: 'ALT-00125', customer: 'Priya Menon',  accountId: 'ACC-7741', riskScore: 72, riskLevel: 'HIGH',   status: 'Escalated',   assignedTo: 'u-001', dateAssigned: '2026-03-17T09:00:00Z', source: 'Compliance', flags: 'Cross-border, Structuring', ageHours: 289 },
+  { id: 'a-105', ref: 'ALT-00119', customer: 'Vikram Nair',  accountId: 'ACC-2291', riskScore: 55, riskLevel: 'MEDIUM', status: 'Under Review', assignedTo: 'u-001', dateAssigned: '2026-03-16T16:00:00Z', source: 'IBM Dataset', flags: 'Velocity', ageHours: 306 },
 ];
 
 // ── Team members
@@ -78,11 +91,19 @@ export const teamMembers: TeamMember[] = [
 
 // ── Unassigned queue
 export const unassignedAlerts: AlertTask[] = [
-  { id: 'a-201', ref: 'ALT-00157', customer: 'Kavita Rao',    accountId: 'ACC-5519', riskScore: 88, riskLevel: 'HIGH',   status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T19:00:00Z', source: 'TX Monitor',   flags: 'FATF, Large Cash', ageHours: 1  },
-  { id: 'a-202', ref: 'ALT-00156', customer: 'Saurav Ghosh',  accountId: 'ACC-8832', riskScore: 75, riskLevel: 'HIGH',   status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T17:30:00Z', source: 'IBM Dataset', flags: 'Round-trip',       ageHours: 3  },
-  { id: 'a-203', ref: 'ALT-00154', customer: 'Nandita Iyer',  accountId: 'ACC-1127', riskScore: 61, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T11:00:00Z', source: 'Compliance', flags: 'Structuring',      ageHours: 9  },
-  { id: 'a-204', ref: 'ALT-00150', customer: 'Tarun Malhotra',accountId: 'ACC-4430', riskScore: 69, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-18T22:00:00Z', source: 'TX Monitor',   flags: 'Velocity, PEP',   ageHours: 22 },
-  { id: 'a-205', ref: 'ALT-00147', customer: 'Divya Pillai',  accountId: 'ACC-9908', riskScore: 57, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-18T15:00:00Z', source: 'IBM Dataset', flags: 'Layering',         ageHours: 29 },
+  { id: 'a-201', ref: 'ALT-00157', customer: 'Kavita Rao',    accountId: 'ACC-5519', riskScore: 88, riskLevel: 'HIGH',   status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T19:00:00Z', source: 'TX Monitor',   flags: 'FATF, Large Cash', ageHours: 221  },
+  { id: 'a-202', ref: 'ALT-00156', customer: 'Saurav Ghosh',  accountId: 'ACC-8832', riskScore: 75, riskLevel: 'HIGH',   status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T17:30:00Z', source: 'IBM Dataset', flags: 'Round-trip',       ageHours: 223  },
+  { id: 'a-203', ref: 'ALT-00154', customer: 'Nandita Iyer',  accountId: 'ACC-1127', riskScore: 61, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-19T11:00:00Z', source: 'Compliance', flags: 'Structuring',      ageHours: 229  },
+  { id: 'a-204', ref: 'ALT-00150', customer: 'Tarun Malhotra',accountId: 'ACC-4430', riskScore: 69, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-18T22:00:00Z', source: 'TX Monitor',   flags: 'Velocity, PEP',   ageHours: 242 },
+  { id: 'a-205', ref: 'ALT-00147', customer: 'Divya Pillai',  accountId: 'ACC-9908', riskScore: 57, riskLevel: 'MEDIUM', status: 'In Progress', assignedTo: '', dateAssigned: '2026-03-18T15:00:00Z', source: 'IBM Dataset', flags: 'Layering',         ageHours: 249 },
+];
+
+export const closedAlerts: AlertTask[] = [
+  { id: 'a-301', ref: 'ALT-00140', customer: 'Deepak Nair',   accountId: 'ACC-3310', riskScore: 23, riskLevel: 'LOW',    status: 'Closed', assignedTo: 'u-001', dateAssigned: '2026-03-17T09:00:00Z', source: 'IBM Dataset', flags: 'None', ageHours: 289 },
+  { id: 'a-302', ref: 'ALT-00135', customer: 'Sneha Patel',   accountId: 'ACC-7711', riskScore: 35, riskLevel: 'LOW',    status: 'Closed', assignedTo: 'u-001', dateAssigned: '2026-03-16T14:00:00Z', source: 'TX Monitor',  flags: 'None', ageHours: 308 },
+  { id: 'a-303', ref: 'ALT-00129', customer: 'Rohan Gupta',   accountId: 'ACC-8822', riskScore: 82, riskLevel: 'HIGH',   status: 'Closed', assignedTo: 'u-001', dateAssigned: '2026-03-15T11:00:00Z', source: 'IBM Dataset', flags: 'FATF', ageHours: 335 },
+  { id: 'a-304', ref: 'ALT-00122', customer: 'Anjali Verma',  accountId: 'ACC-1105', riskScore: 19, riskLevel: 'LOW',    status: 'Closed', assignedTo: 'u-001', dateAssigned: '2026-03-14T15:30:00Z', source: 'TX Monitor',  flags: 'None', ageHours: 354 },
+  { id: 'a-305', ref: 'ALT-00118', customer: 'Mohan Das',     accountId: 'ACC-5509', riskScore: 45, riskLevel: 'MEDIUM', status: 'Closed', assignedTo: 'u-001', dateAssigned: '2026-03-13T10:00:00Z', source: 'Compliance',  flags: 'Velocity', ageHours: 383 },
 ];
 
 // ── Analyst performance
@@ -117,4 +138,14 @@ export const performanceStats: PerformanceStats = {
     { month: 'Feb',  closed: 41, opened: 39 },
     { month: 'Mar',  closed: 47, opened: 52 },
   ],
+  weekly: [
+    { week: 'W1', reviewed: 12, accuracy: 88 },
+    { week: 'W2', reviewed: 15, accuracy: 85 },
+    { week: 'W3', reviewed: 18, accuracy: 89 },
+    { week: 'W4', reviewed: 14, accuracy: 92 },
+    { week: 'W5', reviewed: 22, accuracy: 87 },
+    { week: 'W6', reviewed: 19, accuracy: 94 },
+    { week: 'W7', reviewed: 25, accuracy: 95 },
+    { week: 'W8', reviewed: 21, accuracy: 91 },
+  ]
 };

@@ -18,7 +18,7 @@ import MerchantTab from '@/components/tabs/MerchantTab';
 import GeographyTab from '@/components/tabs/GeographyTab';
 import ExplorerTab from '@/components/tabs/ExplorerTab';
 import SARGenerator from '@/components/tabs/SARGenerator';
-import AttachmentsModal from '@/components/dashboard/AttachmentsModal';
+import AnalystSidebar from '@/components/dashboard/AnalystSidebar';
 
 function DashboardContent() {
     const searchParams = useSearchParams();
@@ -123,7 +123,7 @@ function DashboardContent() {
                 <span style={{ color: '#5a8a8a' }}>·</span>
                 <span style={{ color: '#5a8a8a' }}>Avg score: <strong style={{ color: '#CFE9E9' }}>{kpis.avgScore}</strong></span>
 
-                <button
+                {/* <button
                     onClick={() => { setResult(null); setFileName(''); }}
                     style={{
                         marginLeft: 'auto', padding: '3px 10px', borderRadius: 6,
@@ -132,7 +132,7 @@ function DashboardContent() {
                     }}
                 >
                     ↑ New file
-                </button>
+                </button> */}
             </div>
 
             {/* ── Tab bar ── */}
@@ -140,32 +140,36 @@ function DashboardContent() {
 
             {/* ── Content area ── */}
             <div style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden', padding: 20 }}>
-                    {tab === 'customer' && <CustomerDetailsTab data={result!} />}
+                {tab === 'customer' && <CustomerDetailsTab data={result!} />}
 
-                    {tab === 'overview' && (
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)', gap: 14 }}>
-                                <RiskGauge score={Math.round(kpis.avgScore)} />
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                                    {kpiCards.map((k, i) => <MetricCard key={k.label} {...k} delay={0.08 + i * 0.06} />)}
-                                </div>
-                                <div style={{ height: '100%', minHeight: 0 }}>
-                                    <AlertsPanel alerts={alerts} />
-                                </div>
+                {tab === 'overview' && (
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr)', gap: 14 }}>
+                            <RiskGauge score={Math.round(kpis.avgScore)} />
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                                {kpiCards.map((k, i) => <MetricCard key={k.label} {...k} delay={0.08 + i * 0.06} />)}
                             </div>
-                            <OverviewTab data={result!} />
+                            <div style={{ height: '100%', minHeight: 0 }}>
+                                <AlertsPanel alerts={alerts} />
+                            </div>
                         </div>
-                    )}
+                        <OverviewTab data={result!} />
+                    </div>
+                )}
 
-                    {tab === 'trend' && <TrendTab data={result!} />}
-                    {tab === 'alerts' && <RiskAlertsTab data={result!} />}
-                    {tab === 'merchant' && <MerchantTab data={result!} />}
-                    {tab === 'geography' && <GeographyTab data={result!} />}
-                    {tab === 'explorer' && <ExplorerTab data={result!} cacheKey={cacheKey} />}
-                    {tab === 'sar' && <SARGenerator data={result!} cacheKey={cacheKey} />}
+                {tab === 'trend' && <TrendTab data={result!} />}
+                {tab === 'alerts' && <RiskAlertsTab data={result!} />}
+                {tab === 'merchant' && <MerchantTab data={result!} />}
+                {tab === 'geography' && <GeographyTab data={result!} />}
+                {tab === 'explorer' && <ExplorerTab data={result!} cacheKey={cacheKey} />}
+                {tab === 'sar' && <SARGenerator data={result!} cacheKey={cacheKey} />}
             </div>
 
-            <AttachmentsModal isOpen={showAttachments} onClose={() => setShowAttachments(false)} />
+            <AnalystSidebar
+                isOpen={showAttachments}
+                onClose={() => setShowAttachments(false)}
+                alertRef={result?.highAlerts?.[0]?.ref || 'ALT-00143'}
+            />
         </div>
     );
 }
