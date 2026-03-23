@@ -1,10 +1,10 @@
-import Sidebar from '@/components/Sidebar';
+// import Sidebar from '@/components/Sidebar';
 import Topbar from '@/components/Topbar';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <div style={{ display: 'flex', height: '100vh', overflow: 'hidden', position: 'relative', zIndex: 0 }}>
-      <Sidebar />
+      {/* <Sidebar /> */}
 
       {/* Right column */}
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0, height: '100vh', overflow: 'hidden' }}>
