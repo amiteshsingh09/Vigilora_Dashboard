@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { 
   X, Paperclip, Clock, MessageSquare, 
   UploadCloud, FileText, Download, 
-  Send, User, CheckCircle, AlertCircle
+  Send, User, CheckCircle, AlertCircle, Sparkles
 } from 'lucide-react';
 import { Image as ImageIcon } from 'lucide-react';
+import { useCopilot } from '@/context/CopilotContext';
 
 export interface Attachment {
     id: string;
@@ -53,6 +54,7 @@ export default function AnalystSidebar({ isOpen, onClose, alertRef = 'ALT-00143'
     ]);
     const [showSubmitMenu, setShowSubmitMenu] = useState(false);
     const [submitStatus, setSubmitStatus] = useState<'success' | null>(null);
+    const { setContext } = useCopilot();
 
     const router = useRouter();
 
@@ -135,7 +137,7 @@ export default function AnalystSidebar({ isOpen, onClose, alertRef = 'ALT-00143'
             {/* Sidebar */}
             <div style={{
                 position: 'fixed', top: 0, right: 0, width: '400px', height: '100%',
-                background: '#050E14', borderLeft: '1px solid rgba(0,255,163,0.15)',
+                background: 'var(--bg-deep)', borderLeft: '1px solid var(--border)',
                 boxShadow: '-10px 0 40px rgba(0,0,0,0.5)', zIndex: 9999,
                 display: 'flex', flexDirection: 'column',
                 animation: 'slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1)'
@@ -327,6 +329,26 @@ export default function AnalystSidebar({ isOpen, onClose, alertRef = 'ALT-00143'
                                 <Send size={16} />
                             </button>
                         </div>
+
+                        {/* Ask Copilot */}
+                        <button
+                            onClick={() => setContext({ type: 'alert', alertRef })}
+                            title="Open Falcon Copilot for this alert"
+                            style={{
+                                padding: '0 12px', borderRadius: 10,
+                                background: 'rgba(167,139,250,0.12)',
+                                border: '1px solid rgba(167,139,250,0.3)',
+                                color: '#a78bfa', cursor: 'pointer',
+                                fontSize: '0.65rem', fontWeight: 700, whiteSpace: 'nowrap',
+                                display: 'flex', alignItems: 'center', gap: 5,
+                                transition: 'all 0.2s',
+                            }}
+                            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.22)'; }}
+                            onMouseLeave={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.12)'; }}
+                        >
+                            <Sparkles size={13} /> AI
+                        </button>
+
                         <button
                             onClick={() => setShowSubmitMenu(!showSubmitMenu)}
                             style={{

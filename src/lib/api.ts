@@ -1,6 +1,6 @@
 import { AnalyzeResult } from './types';
 
-export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000';
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://web-production-44bca.up.railway.app/';
 
 /**
  * Upload an Excel file to the Python AML engine.

@@ -36,8 +36,8 @@ export default function TabNav({ active, onChange, counts = {}, onOpenAttachment
             padding: '0 16px',
             height: 44,
             flexShrink: 0,
-            background: 'rgba(5,14,20,0.88)',
-            borderBottom: '1px solid rgba(0,255,163,0.07)',
+            background: 'var(--bg-deep)',
+            borderBottom: '1px solid var(--border)',
             backdropFilter: 'blur(12px)',
             overflowX: 'auto',
         }}>

@@ -1,10 +1,17 @@
 'use client';
 import { AnalyzeResult, AlertCard } from '@/lib/types';
-import { AlertTriangle, AlertCircle, Target, Activity } from 'lucide-react';
+import { AlertTriangle, AlertCircle, Target, Activity, Sparkles } from 'lucide-react';
+import { useCopilot } from '@/context/CopilotContext';
 
 interface Props { data: AnalyzeResult; }
 
-function AlertList({ title, color, icon, alerts, maxH }: { title: string, color: string, icon: React.ReactNode, alerts: AlertCard[], maxH: number }) {
+type SetCtxFn = (ctx: { type: 'alert'; alertRef: string; riskScore: number; riskLevel: 'HIGH' | 'MEDIUM' | 'LOW'; flags: string; breakdown: string }) => void;
+
+function AlertList({ title, color, icon, alerts, maxH, level, setContext }: {
+    title: string; color: string; icon: React.ReactNode;
+    alerts: AlertCard[]; maxH: number;
+    level: 'HIGH' | 'MEDIUM'; setContext: SetCtxFn;
+}) {
     return (
         <div className="glass animate-fade-in-up" style={{ borderRadius: 14, display: 'flex', flexDirection: 'column', height: '100%' }}>
             <div style={{ padding: '14px 18px', borderBottom: `1px solid ${color}25`, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -50,9 +57,32 @@ function AlertList({ title, color, icon, alerts, maxH }: { title: string, color:
                                 {a.flags}
                             </p>
 
-                            <p style={{ fontSize: '0.55rem', color: '#5a8a8a', background: 'rgba(0,0,0,0.2)', padding: '6px 8px', borderRadius: 6, fontFamily: 'monospace' }}>
+                            <p style={{ fontSize: '0.55rem', color: '#5a8a8a', background: 'rgba(0,0,0,0.2)', padding: '6px 8px', borderRadius: 6, fontFamily: 'monospace', marginBottom: 8 }}>
                                 {a.breakdown}
                             </p>
+
+                            {/* Ask Copilot */}
+                            <button
+                                onClick={() => setContext({
+                                    type: 'alert',
+                                    alertRef: a.ref,
+                                    riskScore: a.score,
+                                    riskLevel: level,
+                                    flags: a.flags,
+                                    breakdown: a.breakdown,
+                                })}
+                                style={{
+                                    display: 'flex', alignItems: 'center', gap: 5,
+                                    padding: '4px 10px', borderRadius: 8, fontSize: '0.6rem', fontWeight: 700,
+                                    background: 'rgba(167,139,250,0.08)', border: '1px solid rgba(167,139,250,0.25)',
+                                    color: '#a78bfa', cursor: 'pointer', transition: 'background 0.15s',
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.2)'; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.08)'; }}
+                                title="Ask Falcon Copilot to investigate this alert"
+                            >
+                                <Sparkles size={11} /> Ask Copilot
+                            </button>
                         </div>
                     ))}
                 </div>
@@ -63,15 +93,16 @@ function AlertList({ title, color, icon, alerts, maxH }: { title: string, color:
 
 export default function RiskAlertsTab({ data }: Props) {
     const { highAlerts, mediumAlerts, anomalies, kpis } = data;
+    const { setContext } = useCopilot();
 
     return (
         <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.4fr) minmax(0, 1.2fr) 280px', gap: 16, height: '100%' }}>
 
             {/* ── HIGH Alerts ── */}
-            <AlertList title="High Risk" color="#FF4D4D" icon={<AlertTriangle size={16} />} alerts={highAlerts} maxH={700} />
+            <AlertList title="High Risk" color="#FF4D4D" icon={<AlertTriangle size={16} />} alerts={highAlerts} maxH={700} level="HIGH" setContext={setContext} />
 
             {/* ── MEDIUM Alerts ── */}
-            <AlertList title="Medium Risk" color="#FFA500" icon={<AlertCircle size={16} />} alerts={mediumAlerts} maxH={700} />
+            <AlertList title="Medium Risk" color="#FFA500" icon={<AlertCircle size={16} />} alerts={mediumAlerts} maxH={700} level="MEDIUM" setContext={setContext} />
 
             {/* ── Right Panel: Z-Score Anomalies & Portfolio ── */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>

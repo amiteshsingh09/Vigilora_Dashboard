@@ -10,6 +10,8 @@ import {
   currentUser, myAlerts, teamMembers, unassignedAlerts, closedAlerts,
   performanceStats, AlertTask,
 } from '@/lib/mockData';
+import ThemeToggle from '@/components/ThemeToggle';
+
 
 /* ── helpers ──────────────────────────────────────────── */
 function riskColor(level: string) {
@@ -59,7 +61,7 @@ function StatCard({ icon, label, value, sub, color = '#00FFA3', delay = 0 }:
         <span style={{ color, display: 'flex' }}>{icon}</span>
         <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--muted)' }}>{label}</span>
       </div>
-      <div style={{ fontSize: '1.9rem', fontWeight: 800, color: '#CFE9E9', lineHeight: 1 }}>{value}</div>
+      <div style={{ fontSize: '1.9rem', fontWeight: 800, color: 'var(--text)', lineHeight: 1 }}>{value}</div>
       {sub && <div style={{ fontSize: '0.68rem', color: 'var(--muted)' }}>{sub}</div>}
     </div>
   );
@@ -76,8 +78,8 @@ function AlertCard({ task, onClick }: { task: AlertTask; onClick: () => void }) 
       style={{
         padding: '12px 14px',
         borderRadius: 12,
-        background: hov ? 'rgba(0,255,163,0.05)' : 'rgba(11,31,41,0.6)',
-        border: `1px solid ${hov ? 'rgba(0,255,163,0.2)' : 'rgba(0,255,163,0.08)'}`,
+        background: hov ? 'rgba(var(--accent-rgb, 0,255,163),0.05)' : 'var(--card)',
+        border: `1px solid ${hov ? 'rgba(0,255,163,0.2)' : 'var(--border)'}`,
         cursor: 'pointer',
         transition: 'all 0.18s ease',
         display: 'flex', flexDirection: 'column', gap: 8,
@@ -98,7 +100,7 @@ function AlertCard({ task, onClick }: { task: AlertTask; onClick: () => void }) 
         </div>
       </div>
       {/* Row 2: customer name */}
-      <div style={{ fontSize: '0.8rem', fontWeight: 600, color: '#CFE9E9' }}>{task.customer}
+      <div style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--text)' }}>{task.customer}
         <span style={{ fontWeight: 400, color: 'var(--muted)', marginLeft: 6, fontSize: '0.68rem' }}>{task.accountId}</span>
       </div>
       {/* Row 3: flags */}
@@ -117,8 +119,8 @@ function AlertCard({ task, onClick }: { task: AlertTask; onClick: () => void }) 
         }}>{task.status}</span>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 1.5 }}>
-             <span style={{ fontSize: '0.64rem', color: '#CFE9E9' }}>
-               Assigned <span style={{ color: '#00FFA3' }}>{fmtDateAge(task.dateAssigned)}</span>
+             <span style={{ fontSize: '0.64rem', color: 'var(--text)' }}>
+               Assigned <span style={{ color: 'var(--accent)' }}>{fmtDateAge(task.dateAssigned)}</span>
              </span>
              <span style={{ fontSize: '0.55rem', color: 'var(--muted)' }}>
                Alert Gen: {fmtAge(task.ageHours)} ({fmtDate(task.dateAssigned).split(',')[0]})
@@ -140,8 +142,8 @@ function UnassignedAlertCard({ task, index, onAssign }: { task: AlertTask; index
         animationDelay: `${0.04 * index}s`,
         padding: '11px 12px',
         borderRadius: 11,
-        background: 'rgba(11,31,41,0.55)',
-        border: `1px solid ${hov ? 'rgba(255,165,0,0.2)' : 'rgba(255,255,255,0.05)'}`,
+        background: 'var(--card)',
+        border: `1px solid ${hov ? 'rgba(255,165,0,0.2)' : 'var(--border)'}`,
         transition: 'border-color 0.15s'
       }}
       onMouseEnter={() => setHov(true)}
@@ -154,7 +156,7 @@ function UnassignedAlertCard({ task, index, onAssign }: { task: AlertTask; index
           <span style={{ fontSize: '0.75rem', fontWeight: 800, color: riskColor(task.riskLevel) }}>{task.riskScore}</span>
         </div>
       </div>
-      <div style={{ fontSize: '0.77rem', fontWeight: 600, color: '#CFE9E9', marginBottom: 3 }}>{task.customer}</div>
+      <div style={{ fontSize: '0.77rem', fontWeight: 600, color: 'var(--text)', marginBottom: 3 }}>{task.customer}</div>
       <div style={{ fontSize: '0.63rem', color: 'var(--muted)', marginBottom: 8, display: 'flex', gap: 6 }}>
         <span>{task.source}</span>
         <span>·</span>
@@ -238,7 +240,7 @@ function WeeklyPerfChart({ data, width = 450, height = 120 }: {
         const y = pad + lineH - (norm * lineH);
         return (
           <g key={'dot'+d.week}>
-            <circle cx={xCenter} cy={y} r={4.5} fill="#050e14" stroke="#00FFA3" strokeWidth={2} />
+            <circle cx={xCenter} cy={y} r={4.5} fill="var(--bg-deep, #050e14)" stroke="#00FFA3" strokeWidth={2} />
             <text x={xCenter} y={y - 10} textAnchor="middle" style={{ fontSize: 9, fill: '#CFE9E9', fontWeight: 800 }}>{d.accuracy}%</text>
           </g>
         );
@@ -287,7 +289,7 @@ export default function HomePage() {
       {/* ── Welcome bar & Tabs ── */}
       <div className="animate-fade-in" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 16 }}>
         <div>
-          <h1 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#CFE9E9', letterSpacing: '-0.01em' }}>
+          <h1 style={{ fontSize: '1.2rem', fontWeight: 800, color: 'var(--text)', letterSpacing: '-0.01em' }}>
             Good {new Date().getHours() < 12 ? 'Morning' : new Date().getHours() < 17 ? 'Afternoon' : 'Evening'}, {currentUser.name.split(' ')[0]} 👋
           </h1>
           <p style={{ fontSize: '0.75rem', color: 'var(--muted)', marginTop: 4 }}>
@@ -295,37 +297,43 @@ export default function HomePage() {
           </p>
         </div>
         
-        {/* Sleek Tab Switcher */}
-        <div style={{
-            display: 'flex', background: 'rgba(5, 14, 20, 0.6)', border: '1px solid rgba(0, 255, 163, 0.15)',
-            borderRadius: '40px', padding: '4px', gap: '4px',
-        }}>
-            <button
-                onClick={() => setActiveTab('workdesk')}
-                style={{
-                    padding: '8px 20px', borderRadius: '30px', border: 'none', cursor: 'pointer',
-                    fontSize: '0.75rem', fontWeight: 700, transition: 'all 0.3s ease',
-                    background: activeTab === 'workdesk' ? 'rgba(0, 255, 163, 0.15)' : 'transparent',
-                    color: activeTab === 'workdesk' ? '#00FFA3' : 'var(--muted)',
-                    display: 'flex', alignItems: 'center', gap: '8px'
-                }}
-            >
-                <Zap size={14} /> My Workdesk
-            </button>
-            <button
-                onClick={() => setActiveTab('team')}
-                style={{
-                    padding: '8px 20px', borderRadius: '30px', border: 'none', cursor: 'pointer',
-                    fontSize: '0.75rem', fontWeight: 700, transition: 'all 0.3s ease',
-                    background: activeTab === 'team' ? 'rgba(58, 160, 255, 0.15)' : 'transparent',
-                    color: activeTab === 'team' ? '#3AA0FF' : 'var(--muted)',
-                    display: 'flex', alignItems: 'center', gap: '8px'
-                }}
-            >
-                <Users size={14} /> Team Overview
-            </button>
+        {/* Right side: Theme Toggle + Tab Switcher */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <ThemeToggle />
+
+          {/* Sleek Tab Switcher */}
+          <div style={{
+              display: 'flex', background: 'var(--card)', border: '1px solid var(--border)',
+              borderRadius: '40px', padding: '4px', gap: '4px',
+          }}>
+              <button
+                  onClick={() => setActiveTab('workdesk')}
+                  style={{
+                      padding: '8px 20px', borderRadius: '30px', border: 'none', cursor: 'pointer',
+                      fontSize: '0.75rem', fontWeight: 700, transition: 'all 0.3s ease',
+                      background: activeTab === 'workdesk' ? 'rgba(0, 255, 163, 0.15)' : 'transparent',
+                      color: activeTab === 'workdesk' ? '#00FFA3' : 'var(--muted)',
+                      display: 'flex', alignItems: 'center', gap: '8px'
+                  }}
+              >
+                  <Zap size={14} /> My Workdesk
+              </button>
+              <button
+                  onClick={() => setActiveTab('team')}
+                  style={{
+                      padding: '8px 20px', borderRadius: '30px', border: 'none', cursor: 'pointer',
+                      fontSize: '0.75rem', fontWeight: 700, transition: 'all 0.3s ease',
+                      background: activeTab === 'team' ? 'rgba(58, 160, 255, 0.15)' : 'transparent',
+                      color: activeTab === 'team' ? '#3AA0FF' : 'var(--muted)',
+                      display: 'flex', alignItems: 'center', gap: '8px'
+                  }}
+              >
+                  <Users size={14} /> Team Overview
+              </button>
+          </div>
         </div>
       </div>
+
 
       {/* ── Tab Views ── */}
       {activeTab === 'workdesk' ? (
@@ -345,7 +353,7 @@ export default function HomePage() {
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0, paddingBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                       <span style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(0,255,163,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#00FFA3' }}><Zap size={16} /></span>
-                      <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#CFE9E9', letterSpacing: '0.05em', textTransform: 'uppercase' }}>My Activity Stream</span>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>My Activity Stream</span>
                     </div>
                     <span style={{ fontSize: '0.7rem', color: '#00FFA3', background: 'rgba(0,255,163,0.08)', border: '1px solid rgba(0,255,163,0.2)', borderRadius: 20, padding: '2px 10px', fontWeight: 700 }}>{myQueue.length} active</span>
                   </div>
@@ -415,7 +423,7 @@ export default function HomePage() {
               <div className="glass" style={{ borderRadius: 20, padding: 28 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20 }}>
                   <span style={{ color: '#a78bfa', display: 'flex' }}><BarChart2 size={18} /></span>
-                  <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#CFE9E9', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Analyst Performance Metrics</span>
+                  <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Analyst Performance Metrics</span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--muted)', marginLeft: 4 }}>— {currentUser.name}</span>
                 </div>
 
@@ -447,7 +455,7 @@ export default function HomePage() {
                       <div key={s.label} className="glass" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 16px', borderRadius: 12 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: s.color }}>
                           {s.icon}
-                          <span style={{ fontSize: '0.75rem', color: '#CFE9E9', fontWeight: 600 }}>{s.label}</span>
+                          <span style={{ fontSize: '0.75rem', color: 'var(--text)', fontWeight: 600 }}>{s.label}</span>
                         </div>
                         <span style={{ fontSize: '0.9rem', fontWeight: 800, color: s.color }}>{s.value}</span>
                       </div>
@@ -481,23 +489,23 @@ export default function HomePage() {
               <div className="glass" style={{ borderRadius: 20, padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexShrink: 0, paddingBottom: 8, borderBottom: '1px solid rgba(255,255,255,0.05)' }}>
                     <span style={{ width: 32, height: 32, borderRadius: 10, background: 'rgba(58,160,255,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#3AA0FF' }}><Users size={16} /></span>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#CFE9E9', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Team Bandwidth Overview</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>Team Bandwidth Overview</span>
                   </div>
                   
                   <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(380px, 1fr))', gap: 16 }}>
                     {teamMembers.map((m, i) => {
                       const maxTasks = Math.max(...teamMembers.map(t => t.activeTasks));
                       return (
-                        <div key={m.id} className="animate-fade-in-up" style={{ animationDelay: `${0.05 * i}s`, padding: '16px 20px', borderRadius: 16, background: 'rgba(11,31,41,0.6)', border: '1px solid rgba(255,255,255,0.07)' }}>
+                        <div key={m.id} className="animate-fade-in-up" style={{ animationDelay: `${0.05 * i}s`, padding: '16px 20px', borderRadius: 16, background: 'var(--card)', border: '1px solid var(--border)' }}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 16 }}>
                             <div style={{ width: 42, height: 42, borderRadius: '50%', background: `linear-gradient(135deg,${m.color}60,${m.color}30)`, border: `2px solid ${m.color}50`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1rem', fontWeight: 800, color: m.color, flexShrink: 0 }}>
                               {m.initials}
                             </div>
                             <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ fontSize: '1rem', fontWeight: 700, color: '#CFE9E9', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
+                              <div style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{m.name}</div>
                               <div style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>{m.role}</div>
                             </div>
-                            <div style={{ textAlign: 'right', flexShrink: 0, background: 'rgba(0,0,0,0.3)', padding: '6px 12px', borderRadius: 12, border: '1px solid rgba(255,255,255,0.03)' }}>
+                        <div style={{ textAlign: 'right', flexShrink: 0, background: 'var(--border)', padding: '6px 12px', borderRadius: 12, border: '1px solid var(--border)' }}>
                               <div style={{ fontSize: '1.2rem', fontWeight: 800, color: m.color }}>{m.activeTasks}</div>
                               <div style={{ fontSize: '0.6rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.05em' }}>tasks</div>
                             </div>

@@ -142,7 +142,7 @@ function InfoRow({ label, value, mono = false, highlight }: { label: string; val
   return (
     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: '1px solid rgba(0,255,163,0.05)' }}>
       <span style={{ fontSize: '0.68rem', color: 'var(--muted)' }}>{label}</span>
-      <span style={{ fontSize: '0.73rem', fontWeight: 600, color: highlight ?? '#CFE9E9', fontFamily: mono ? 'monospace' : 'inherit', letterSpacing: mono ? '0.04em' : 'normal', textAlign: 'right', wordBreak: 'break-word', maxWidth: '60%' }}>{value}</span>
+      <span style={{ fontSize: '0.73rem', fontWeight: 600, color: highlight ?? 'var(--text)', fontFamily: mono ? 'monospace' : 'inherit', letterSpacing: mono ? '0.04em' : 'normal', textAlign: 'right', wordBreak: 'break-word', maxWidth: '60%' }}>{value}</span>
     </div>
   );
 }
@@ -243,7 +243,7 @@ function AddressCard({ addr }: { addr: Address }) {
   const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(fullAddress)}`;
 
   return (
-    <div style={{ borderRadius: 10, padding: '12px 14px', background: 'rgba(5,14,20,0.55)', border: `1px solid ${c}20`, flex: 1, minWidth: 200 }}>
+    <div style={{ borderRadius: 10, padding: '12px 14px', background: 'var(--card)', border: `1px solid ${c}20`, flex: 1, minWidth: 200 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
           <MapPin size={12} color={c} />
@@ -262,7 +262,7 @@ function AddressCard({ addr }: { addr: Address }) {
           View on Maps
         </a>
       </div>
-      <p style={{ fontSize: '0.72rem', color: '#CFE9E9', fontWeight: 500, lineHeight: 1.5 }}>{addr.line1}</p>
+      <p style={{ fontSize: '0.72rem', color: 'var(--text)', fontWeight: 500, lineHeight: 1.5 }}>{addr.line1}</p>
       {addr.line2 && <p style={{ fontSize: '0.7rem', color: 'var(--muted)', lineHeight: 1.5 }}>{addr.line2}</p>}
       <p style={{ fontSize: '0.7rem', color: 'var(--muted)', lineHeight: 1.5 }}>{addr.city}, {addr.state} – {addr.zip}</p>
       <p style={{ fontSize: '0.68rem', color: '#5a8a8a', marginTop: 2 }}>{addr.country}</p>
@@ -337,9 +337,9 @@ function AccountRow({ acc }: { acc: Account }) {
   const statusC = acc.status === 'Active' ? '#00FFA3' : acc.status === 'Frozen' ? '#FFA500' : '#5a8a8a';
   const statusB = acc.status === 'Active' ? 'rgba(0,255,163,0.08)' : acc.status === 'Frozen' ? 'rgba(255,165,0,0.08)' : 'rgba(90,138,138,0.08)';
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 9, background: 'rgba(5,14,20,0.5)', border: '1px solid rgba(0,255,163,0.06)' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '8px 12px', borderRadius: 9, background: 'var(--card)', border: '1px solid var(--border)' }}>
       <CreditCard size={14} color="#3AA0FF" />
-      <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 700, color: '#CFE9E9', flex: 1 }}>{acc.number}</span>
+      <span style={{ fontFamily: 'monospace', fontSize: '0.75rem', fontWeight: 700, color: 'var(--text)', flex: 1 }}>{acc.number}</span>
       <span style={{ fontSize: '0.65rem', color: 'var(--muted)' }}>{acc.type}</span>
       <span style={{ fontSize: '0.62rem', color: 'var(--muted)' }}>{acc.currency}</span>
       <span style={{ fontSize: '0.6rem', fontWeight: 700, padding: '2px 9px', borderRadius: 20, background: statusB, color: statusC, border: `1px solid ${statusC}30` }}>{acc.status}</span>
@@ -351,7 +351,7 @@ function AccountRow({ acc }: { acc: Account }) {
 function CaseRow({ c: cs }: { c: CaseRecord }) {
   const isOpen = cs.status === 'Open';
   return (
-    <div style={{ padding: '10px 14px', borderRadius: 10, background: isOpen ? 'rgba(255,165,0,0.05)' : 'rgba(5,14,20,0.5)', border: `1px solid ${isOpen ? 'rgba(255,165,0,0.15)' : 'rgba(0,255,163,0.06)'}` }}>
+    <div style={{ padding: '10px 14px', borderRadius: 10, background: isOpen ? 'rgba(255,165,0,0.05)' : 'var(--card)', border: `1px solid ${isOpen ? 'rgba(255,165,0,0.15)' : 'var(--border)'}` }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 5 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span style={{ fontFamily: 'monospace', fontSize: '0.72rem', fontWeight: 700, color: isOpen ? '#FFA500' : '#00FFA3' }}>{cs.id}</span>
@@ -427,8 +427,8 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
         {/* Core identity */}
         <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 5 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-            <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#CFE9E9' }}>{customer.name}</span>
-            <span style={{ fontFamily: 'monospace', fontSize: '0.62rem', color: 'var(--muted)', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: 5, padding: '1px 7px' }}>#{customer.customerNumber}</span>
+            <span style={{ fontSize: '0.9rem', fontWeight: 800, color: 'var(--text)' }}>{customer.name}</span>
+            <span style={{ fontFamily: 'monospace', fontSize: '0.62rem', color: 'var(--muted)', background: 'var(--border)', border: '1px solid var(--border)', borderRadius: 5, padding: '1px 7px' }}>#{customer.customerNumber}</span>
             {customer.hasFatf && (
               <span style={{ fontSize: '0.6rem', color: '#FF4D4D', background: 'rgba(255,77,77,0.1)', border: '1px solid rgba(255,77,77,0.2)', borderRadius: 5, padding: '1px 7px', display: 'flex', alignItems: 'center', gap: 3 }}><Globe size={9} /> FATF EXPOSURE</span>
             )}
@@ -467,7 +467,7 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 16 }}>
 
             {/* Identity */}
-            <div style={{ background: 'rgba(5,14,20,0.5)', borderRadius: 12, padding: '14px 16px', border: '1px solid rgba(0,255,163,0.07)' }}>
+            <div style={{ background: 'var(--card)', borderRadius: 12, padding: '14px 16px', border: '1px solid var(--border)' }}>
               <SectionLabel icon={<User size={13} />} label="Identity" />
               <InfoRow label="Full Name"        value={customer.name} />
               <InfoRow label="Date of Birth"    value={customer.dob} />
@@ -477,14 +477,14 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
             </div>
 
             {/* Contact */}
-            <div style={{ background: 'rgba(5,14,20,0.5)', borderRadius: 12, padding: '14px 16px', border: '1px solid rgba(0,255,163,0.07)' }}>
+            <div style={{ background: 'var(--card)', borderRadius: 12, padding: '14px 16px', border: '1px solid var(--border)' }}>
               <SectionLabel icon={<Phone size={13} />} label="Contact" />
               <InfoRow label="Phone"  value={customer.phone} />
               <InfoRow label="Email"  value={customer.email} />
             </div>
 
             {/* Work */}
-            <div style={{ background: 'rgba(5,14,20,0.5)', borderRadius: 12, padding: '14px 16px', border: '1px solid rgba(0,255,163,0.07)' }}>
+            <div style={{ background: 'var(--card)', borderRadius: 12, padding: '14px 16px', border: '1px solid var(--border)' }}>
               <SectionLabel icon={<Briefcase size={13} />} label="Work Profile" color="#FFA500" />
               <InfoRow label="Employer"       value={customer.work.employer} />
               <InfoRow label="Industry"       value={customer.work.industry} />
@@ -529,7 +529,7 @@ function CustomerProfileCard({ customer, defaultOpen = false }: { customer: Cust
           {/* Row 5: Alert history */}
           <div>
             <SectionLabel icon={<AlertTriangle size={13} />} label="Previous Alert Decisions" color="#FF4D4D" />
-            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(0,255,163,0.08)', background: 'rgba(5,14,20,0.5)' }}>
+            <div style={{ borderRadius: 10, overflow: 'hidden', border: '1px solid var(--border)', background: 'var(--card)' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid rgba(0,255,163,0.08)', background: 'rgba(0,255,163,0.03)' }}>

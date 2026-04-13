@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import './globals.css';
-import Sidebar from '@/components/Sidebar';
-import Topbar from '@/components/Topbar';
+import ClientThemeWrapper from '@/components/ClientThemeWrapper';
+import { CopilotProvider } from '@/context/CopilotContext';
+import Copilot from '@/components/Copilot';
 
 export const metadata: Metadata = {
   title: 'Falcon — AML Risk Dashboard',
@@ -19,8 +20,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           rel="stylesheet"
         />
       </head>
-      <body style={{ margin: 0, padding: 0, background: '#050E14', color: '#fff' }}>
-        {children}
+      <body style={{ margin: 0, padding: 0, background: 'var(--bg)', color: 'var(--text)' }}>
+        <CopilotProvider>
+          <ClientThemeWrapper>
+            {children}
+          </ClientThemeWrapper>
+          <Copilot />
+        </CopilotProvider>
       </body>
     </html>
   );

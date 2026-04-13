@@ -20,8 +20,8 @@ export default function Sidebar() {
       style={{
         display: 'flex', flexDirection: 'column',
         width: 64, flexShrink: 0, height: '100vh',
-        background: 'rgba(4,12,18,0.96)',
-        borderRight: '1px solid rgba(0,255,163,0.09)',
+        background: 'var(--bg-deep)',
+        borderRight: '1px solid var(--border)',
         zIndex: 30,
         transition: 'width 0.25s cubic-bezier(0.4,0,0.2,1)',
       }}
@@ -31,7 +31,7 @@ export default function Sidebar() {
       <div style={{
         display: 'flex', alignItems: 'center', gap: 12,
         padding: '0 14px', height: 52,
-        borderBottom: '1px solid rgba(0,255,163,0.09)',
+        borderBottom: '1px solid var(--border)',
         flexShrink: 0,
       }}>
         <div className="pulse-ring" style={{
@@ -89,7 +89,7 @@ export default function Sidebar() {
       {/* ── Bottom user card ── */}
       <div style={{
         padding: '10px 8px',
-        borderTop: '1px solid rgba(0,255,163,0.09)',
+        borderBottom: '1px solid var(--border)',
         flexShrink: 0,
       }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 4px' }}>
@@ -102,7 +102,7 @@ export default function Sidebar() {
             AS
           </div>
           <div className="hidden group-hover:flex" style={{ flexDirection: 'column', gap: 1, overflow: 'hidden', whiteSpace: 'nowrap' }}>
-            <p style={{ fontSize: '0.72rem', fontWeight: 600, color: '#CFE9E9' }}>Amitesh Singh</p>
+            <p style={{ fontSize: '0.72rem', fontWeight: 600, color: 'var(--text)' }}>Amitesh Singh</p>
             <p style={{ fontSize: '0.62rem', color: '#5a8a8a' }}>MLRO Officer</p>
           </div>
         </div>

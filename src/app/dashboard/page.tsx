@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { analyzeFile, fetchStoredAnalysis } from '@/lib/api';
 import { AnalyzeResult } from '@/lib/types';
 import { User, Wallet, Globe, Folder, AlertTriangle } from 'lucide-react';
+import { useCopilot } from '@/context/CopilotContext';
 import FileUploader from '@/components/FileUploader';
 import TabNav from '@/components/TabNav';
 import RiskGauge from '@/components/RiskGauge';
@@ -23,6 +24,7 @@ import AnalystSidebar from '@/components/dashboard/AnalystSidebar';
 function DashboardContent() {
     const searchParams = useSearchParams();
     const autoLoad = searchParams.get('auto');
+    const { setContext, setParentAlertCode } = useCopilot();
 
     const [result, setResult] = useState<AnalyzeResult | null>(null);
     const [loading, setLoading] = useState(false);
@@ -41,7 +43,18 @@ function DashboardContent() {
     const handleStoredAnalysis = async () => {
         setLoading(true); setError(null); setFileName('Stored API Data'); setTab('overview');
         try {
-            setResult(await fetchStoredAnalysis());
+            const analysis = await fetchStoredAnalysis();
+            setResult(analysis);
+            if (analysis.parentAlertCode) setParentAlertCode(analysis.parentAlertCode);
+            // Auto-inject dashboard context so Copilot has live data immediately
+            setContext({
+                type: 'dashboard_summary',
+                kpis: analysis.kpis,
+                transactions: analysis.highAlerts?.map(a => ({
+                    ref: a.ref, score: a.score, level: a.level,
+                    flags: a.flags, amount: a.amount,
+                })) as any,
+            });
         } catch (e: unknown) {
             setError(e instanceof Error ? e.message : 'Analysis failed to load from API');
         } finally {
@@ -52,13 +65,24 @@ function DashboardContent() {
     const handleFile = useCallback(async (file: File) => {
         setLoading(true); setError(null); setFileName(file.name); setTab('overview');
         try {
-            setResult(await analyzeFile(file));
+            const analysis = await analyzeFile(file);
+            setResult(analysis);
+            if (analysis.parentAlertCode) setParentAlertCode(analysis.parentAlertCode);
+            // Auto-inject dashboard context so Copilot has live data immediately
+            setContext({
+                type: 'dashboard_summary',
+                kpis: analysis.kpis,
+                transactions: analysis.highAlerts?.map(a => ({
+                    ref: a.ref, score: a.score, level: a.level,
+                    flags: a.flags, amount: a.amount,
+                })) as any,
+            });
         } catch (e: unknown) {
             setError(e instanceof Error ? e.message : 'Analysis failed');
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [setContext]);
 
     /* ── No data ── */
     if (!result && !loading) {
@@ -107,13 +131,13 @@ function DashboardContent() {
             <div style={{
                 display: 'flex', alignItems: 'center', gap: 10,
                 padding: '0 20px', height: 36, flexShrink: 0,
-                background: 'rgba(0,255,163,0.03)',
-                borderBottom: '1px solid rgba(0,255,163,0.07)',
+            background: 'var(--bg-deep)',
+            borderBottom: '1px solid var(--border)',
                 fontSize: '0.68rem',
                 overflowX: 'auto',
             }}>
                 <span style={{ color: '#00FFA3', display: 'flex' }}><Folder size={14} /></span>
-                <span style={{ color: '#CFE9E9', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName}</span>
+                <span style={{ color: 'var(--text)', maxWidth: 220, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{fileName}</span>
                 <span style={{ color: 'rgba(255,255,255,0.15)' }}>|</span>
                 <span style={{ color: '#5a8a8a' }}>{kpis.total.toLocaleString()} transactions</span>
                 <span style={{ color: 'rgba(255,255,255,0.15)' }}>|</span>
@@ -121,7 +145,7 @@ function DashboardContent() {
                 <span style={{ color: '#FFA500', fontWeight: 700 }}>{kpis.medium} MED</span>
                 <span style={{ color: '#00FFA3', fontWeight: 700 }}>{kpis.low} LOW</span>
                 <span style={{ color: '#5a8a8a' }}>·</span>
-                <span style={{ color: '#5a8a8a' }}>Avg score: <strong style={{ color: '#CFE9E9' }}>{kpis.avgScore}</strong></span>
+                <span style={{ color: 'var(--muted)' }}>Avg score: <strong style={{ color: 'var(--text)' }}>{kpis.avgScore}</strong></span>
 
                 {/* <button
                     onClick={() => { setResult(null); setFileName(''); }}

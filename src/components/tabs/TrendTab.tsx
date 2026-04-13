@@ -40,7 +40,7 @@ export default function TrendTab({ data }: Props) {
                         </p>
                     </div>
                     {/* View Toggle */}
-                    <div style={{ display: 'flex', gap: 4, background: 'rgba(0,0,0,0.2)', padding: 4, borderRadius: 8 }}>
+                    <div style={{ display: 'flex', gap: 4, background: 'var(--border)', padding: 4, borderRadius: 8 }}>
                         {(['monthly', 'weekly', 'daily'] as const).map(v => {
                             const disabled = v === 'monthly' ? !trendMonthly?.length : v === 'weekly' ? !trendWeekly?.length : !trendDaily?.length;
                             return (
@@ -68,14 +68,14 @@ export default function TrendTab({ data }: Props) {
 
             {/* Bottom Data Table */}
             <div className="glass animate-fade-in-up" style={{ borderRadius: 14, flex: 1, display: 'flex', flexDirection: 'column', minHeight: 400, animationDelay: '0.1s' }}>
-                <div style={{ padding: '12px 20px', borderBottom: '1px solid rgba(0,255,163,0.07)', background: 'rgba(0,0,0,0.2)' }}>
+                <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--border)', background: 'var(--bg)' }}>
                     <span style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00FFA3', display: 'flex', alignItems: 'center', gap: 6 }}>
                         <Table size={14} /> {VIEW_LABELS[view]} Raw Data
                     </span>
                 </div>
                 <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto' }}>
                     <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', whiteSpace: 'nowrap' }}>
-                        <thead style={{ position: 'sticky', top: 0, zIndex: 10, background: '#09151A', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
+                        <thead style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--bg-deep)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
                             <tr>
                                 {['Period', 'Risk Score', 'Avg Amount', 'Total TXs', 'High Risk', 'Medium Risk', 'Low Risk'].map((h, i) => (
                                     <th key={h} style={{
@@ -95,7 +95,7 @@ export default function TrendTab({ data }: Props) {
                                         onMouseEnter={e => (e.currentTarget.style.background = 'rgba(0,255,163,0.03)')}
                                         onMouseLeave={e => (e.currentTarget.style.background = 'transparent')}>
 
-                                        <td style={{ padding: '12px 16px', fontSize: '0.7rem', fontWeight: 700, color: '#CFE9E9' }}>
+                                        <td style={{ padding: '12px 16px', fontSize: '0.7rem', fontWeight: 700, color: 'var(--text)' }}>
                                             {String(d.label)}
                                         </td>
 
@@ -109,7 +109,7 @@ export default function TrendTab({ data }: Props) {
                                             ${(d.avgAmount ?? 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                                         </td>
 
-                                        <td style={{ padding: '12px 16px', fontSize: '0.65rem', fontWeight: 700, color: '#CFE9E9', textAlign: 'right' }}>
+                                        <td style={{ padding: '12px 16px', fontSize: '0.65rem', fontWeight: 700, color: 'var(--text)', textAlign: 'right' }}>
                                             {d.count ?? 0}
                                         </td>
 

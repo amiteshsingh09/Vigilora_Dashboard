@@ -2,7 +2,8 @@
 import { useState } from 'react';
 import { AnalyzeResult } from '@/lib/types';
 import { API_BASE } from '@/lib/api';
-import { CheckCircle, FileText, Loader2, Zap, Download, AlertTriangle } from 'lucide-react';
+import { CheckCircle, FileText, Loader2, Zap, Download, AlertTriangle, Sparkles } from 'lucide-react';
+import { useCopilot } from '@/context/CopilotContext';
 
 interface Props { data: AnalyzeResult; cacheKey: string; }
 
@@ -12,6 +13,7 @@ export default function SARGenerator({ data, cacheKey }: Props) {
     const [sarText, setSarText] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+    const { setContext } = useCopilot();
 
     const candidate = sarCandidates?.[selected];
 
@@ -178,6 +180,30 @@ export default function SARGenerator({ data, cacheKey }: Props) {
                                 <><Zap className="text-sm" size={14} /> Draft SAR Narrative</>
                             )}
                         </button>
+
+                        {/* Ask Copilot */}
+                        {candidate && (
+                            <button
+                                onClick={() => setContext({
+                                    type: 'sar_candidate',
+                                    sarCandidate: candidate,
+                                })}
+                                title="Ask Falcon Copilot about this SAR candidate"
+                                style={{
+                                    padding: '0 18px', borderRadius: 12, fontSize: '0.73rem', fontWeight: 800,
+                                    border: '1px solid rgba(167,139,250,0.35)',
+                                    background: 'rgba(167,139,250,0.1)',
+                                    color: '#a78bfa', cursor: 'pointer',
+                                    transition: 'all 0.2s ease',
+                                    display: 'flex', alignItems: 'center', gap: 7,
+                                    whiteSpace: 'nowrap',
+                                }}
+                                onMouseEnter={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.2)'; }}
+                                onMouseLeave={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.1)'; }}
+                            >
+                                <Sparkles size={14} /> Ask Copilot
+                            </button>
+                        )}
 
                         <button onClick={downloadSar} disabled={!sarText}
                             style={{

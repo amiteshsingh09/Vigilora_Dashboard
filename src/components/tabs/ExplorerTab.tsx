@@ -2,7 +2,8 @@
 import { useState, useMemo } from 'react';
 import { AnalyzeResult } from '@/lib/types';
 import { API_BASE } from '@/lib/api';
-import { Search, Download, Loader2 } from 'lucide-react';
+import { Search, Download, Loader2, Sparkles } from 'lucide-react';
+import { useCopilot } from '@/context/CopilotContext';
 
 interface Props { data: AnalyzeResult; cacheKey: string; }
 
@@ -20,7 +21,8 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
     const [scoreMax, setScoreMax] = useState(100);
     const [page, setPage] = useState(0);
     const [exporting, setExporting] = useState(false);
-    const PAGE = 15; // Increased per page since we have a scrollable view
+    const PAGE = 15;
+    const { setContext } = useCopilot();
 
     const filtered = useMemo(() => {
         return transactions.filter(tx => {
@@ -79,7 +81,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                             placeholder="Reference, card, country…"
                             style={{
                                 padding: '10px 14px', borderRadius: 10, fontSize: '0.75rem', outline: 'none',
-                                background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(0,255,163,0.15)', color: '#CFE9E9',
+                                background: 'var(--card)', border: '1px solid var(--border)', color: 'var(--text)',
                                 transition: 'border-color 0.2s, background 0.2s',
                             }}
                             onFocus={e => { e.currentTarget.style.borderColor = '#00FFA3'; e.currentTarget.style.background = 'rgba(0,255,163,0.05)'; }}
@@ -90,7 +92,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                     {/* Risk Filters */}
                     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
                         <label style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#5a8a8a' }}>Risk Level</label>
-                        <div style={{ display: 'flex', gap: 6, background: 'rgba(0,0,0,0.2)', padding: 4, borderRadius: 10 }}>
+                        <div style={{ display: 'flex', gap: 6, background: 'var(--border)', padding: 4, borderRadius: 10 }}>
                             {(['All', 'HIGH', 'MEDIUM', 'LOW'] as const).map(l => {
                                 const isSel = levelFilt === l;
                                 const color = l === 'HIGH' ? '#FF4D4D' : l === 'MEDIUM' ? '#FFA500' : l === 'LOW' ? '#00FFA3' : '#5a8a8a';
@@ -151,7 +153,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                 style={{ borderRadius: 14, flex: 1, display: 'flex', flexDirection: 'column', overflow: 'hidden', animationDelay: '0.1s', minHeight: 0 }}>
 
                 {/* Caption */}
-                <div style={{ padding: '12px 20px', borderBottom: '1px solid rgba(0,255,163,0.07)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(0,0,0,0.2)' }}>
+                <div style={{ padding: '12px 20px', borderBottom: '1px solid var(--border)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'var(--bg)' }}>
                     <span style={{ fontSize: '0.65rem', color: '#5a8a8a', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
                         Showing <strong style={{ color: '#00FFA3' }}>{filtered.length.toLocaleString()}</strong> results
                         {search && <span style={{ color: '#FFA500', marginLeft: 8 }}>/ Filter: "{search}"</span>}
@@ -164,10 +166,10 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                 {/* Scrollable Table Area */}
                 <div className="custom-scroll" style={{ flex: 1, overflowY: 'auto' }}>
                     <table style={{ width: '100%', textAlign: 'left', borderCollapse: 'collapse', whiteSpace: 'nowrap' }}>
-                        <thead style={{ position: 'sticky', top: 0, zIndex: 10, background: '#09151A', boxShadow: '0 4px 12px rgba(0,0,0,0.2)' }}>
+                        <thead style={{ position: 'sticky', top: 0, zIndex: 10, background: 'var(--bg-deep)', boxShadow: '0 4px 12px rgba(0,0,0,0.08)' }}>
                             <tr>
-                                {['#', 'Reference', 'Date', 'Amount', 'Country', 'Merchant', 'Level', 'Score', 'Flags Triggered'].map((h, i) => (
-                                    <th key={h} style={{
+                                {['#', 'Reference', 'Date', 'Amount', 'Country', 'Merchant', 'Level', 'Score', 'Flags Triggered', ''].map((h, i) => (
+                                    <th key={h+i} style={{
                                         padding: '12px 16px', fontSize: '0.55rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.05em', color: '#00FFA3',
                                         borderBottom: '1px solid rgba(0,255,163,0.15)', textAlign: i === 0 ? 'center' : 'left'
                                     }}>
@@ -196,7 +198,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
 
                                             <td style={{ padding: '12px 16px', fontSize: '0.65rem', color: '#5a8a8a', textAlign: 'center' }}>{absIdx}</td>
 
-                                            <td style={{ padding: '12px 16px', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace', color: '#CFE9E9' }}>
+                                            <td style={{ padding: '12px 16px', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace', color: 'var(--text)' }}>
                                                 {refKey ? String(tx[refKey] ?? '—').slice(0, 16) : `#${absIdx}`}
                                             </td>
 
@@ -204,7 +206,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                                                 {dateKey ? String(tx[dateKey] ?? '').slice(0, 16) : '—'}
                                             </td>
 
-                                            <td style={{ padding: '12px 16px', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace', color: '#CFE9E9' }}>
+                                            <td style={{ padding: '12px 16px', fontSize: '0.75rem', fontWeight: 700, fontFamily: 'monospace', color: 'var(--text)' }}>
                                                 {amtKey ? (typeof tx[amtKey] === 'number' ? `$${Number(tx[amtKey]).toLocaleString('en-US', { minimumFractionDigits: 2 })}` : String(tx[amtKey] ?? '—')) : '—'}
                                             </td>
 
@@ -235,6 +237,38 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
                                                 {String(tx['Risk Flags'] ?? '—').slice(0, 50)}
                                             </td>
 
+                                            {/* Ask Copilot cell */}
+                                            <td style={{ padding: '12px 14px' }}>
+                                                <button
+                                                    onClick={e => {
+                                                        e.stopPropagation();
+                                                        setContext({
+                                                            type: 'alert',
+                                                            alertRef: refKey ? String(tx[refKey] ?? `#${absIdx}`) : `#${absIdx}`,
+                                                            riskScore: rs,
+                                                            riskLevel: lvl as 'HIGH' | 'MEDIUM' | 'LOW',
+                                                            flags: String(tx['Risk Flags'] ?? ''),
+                                                            breakdown: String(tx['Score Breakdown'] ?? ''),
+                                                        });
+                                                    }}
+                                                    title="Ask Falcon Copilot about this transaction"
+                                                    style={{
+                                                        background: 'rgba(167,139,250,0.08)',
+                                                        border: '1px solid rgba(167,139,250,0.2)',
+                                                        borderRadius: 8, padding: '4px 8px',
+                                                        color: '#a78bfa', cursor: 'pointer',
+                                                        display: 'flex', alignItems: 'center', gap: 4,
+                                                        fontSize: '0.6rem', fontWeight: 700,
+                                                        transition: 'all 0.15s',
+                                                        whiteSpace: 'nowrap',
+                                                    }}
+                                                    onMouseEnter={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.2)'; }}
+                                                    onMouseLeave={e => { e.currentTarget.style.background = 'rgba(167,139,250,0.08)'; }}
+                                                >
+                                                    <Sparkles size={11} /> Ask
+                                                </button>
+                                            </td>
+
                                         </tr>
                                     );
                                 })
@@ -245,7 +279,7 @@ export default function ExplorerTab({ data, cacheKey }: Props) {
 
                 {/* Footer Pagination */}
                 {totalPages > 1 && (
-                    <div style={{ padding: '10px 20px', borderTop: '1px solid rgba(0,255,163,0.08)', background: 'rgba(0,0,0,0.3)', display: 'flex', justifyContent: 'center', gap: 6, flexShrink: 0 }}>
+                    <div style={{ padding: '10px 20px', borderTop: '1px solid var(--border)', background: 'var(--bg)', display: 'flex', justifyContent: 'center', gap: 6, flexShrink: 0 }}>
                         <button onClick={() => setPage(0)} disabled={page === 0}
                             style={{ padding: '4px 10px', borderRadius: 6, fontSize: '0.7rem', background: 'rgba(255,255,255,0.05)', color: page === 0 ? '#5a8a8a' : '#00FFA3', border: 'none', cursor: page === 0 ? 'default' : 'pointer' }}>«</button>
                         <button onClick={() => setPage(p => Math.max(0, p - 1))} disabled={page === 0}

@@ -69,6 +69,7 @@ export interface CustomerRecord {
 }
 
 export interface AnalyzeResult {
+    parentAlertCode?: string;
     cacheKey: string;
     kpis: KPIs;
     trend: TrendPoint[];       // backward-compat daily
@@ -91,4 +92,39 @@ export interface AnalyzeResult {
     crossBorderCount: number;
     network?: NetworkData;
     customers?: CustomerRecord[];
+}
+
+/* ══════════════════════════════════════════════════════
+   FALCON COPILOT TYPES
+══════════════════════════════════════════════════════ */
+
+export type CopilotMode = 'aml' | 'general';
+
+export interface CopilotMessage {
+    id: string;
+    role: 'user' | 'assistant';
+    content: string;
+    reasoning?: string;
+    timestamp: number;
+    isStreaming?: boolean;
+}
+
+export interface CopilotContext {
+    type: 'alert' | 'sar_candidate' | 'investigation' | 'dashboard_summary';
+    alertRef?: string;
+    riskScore?: number;
+    riskLevel?: 'HIGH' | 'MEDIUM' | 'LOW';
+    flags?: string;
+    breakdown?: string;
+    zScore?: number;
+    sarCandidate?: SARCandidate;
+    kpis?: KPIs;
+    transactions?: Transaction[];
+    customerData?: CustomerRecord;
+}
+
+export interface CopilotChunk {
+    type: 'reasoning' | 'content' | 'done' | 'error';
+    content?: string;
+    message?: string;
 }

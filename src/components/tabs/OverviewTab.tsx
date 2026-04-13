@@ -80,10 +80,10 @@ function Donut({ summary, total }: { summary: AnalyzeResult['riskSummary']; tota
                 ))}
 
                 {/* Inner hole */}
-                <circle cx={cx} cy={cy} r={R * 0.52} fill="#071218" />
+                <circle cx={cx} cy={cy} r={R * 0.52} fill="var(--card, #071218)" />
 
                 {/* Centre text */}
-                <text x={cx} y={cy - 8} textAnchor="middle" fontSize="20" fontWeight="900" fill="#CFE9E9">{total.toLocaleString()}</text>
+                <text x={cx} y={cy - 8} textAnchor="middle" fontSize="20" fontWeight="900" fill="var(--text-svg, #CFE9E9)">{total.toLocaleString()}</text>
                 <text x={cx} y={cy + 10} textAnchor="middle" fontSize="9" fill="#5a8a8a" letterSpacing="1">TRANSACTIONS</text>
             </svg>
 
