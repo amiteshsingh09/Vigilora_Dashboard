@@ -6,7 +6,7 @@ const BASE_URL = process.env.COPILOT_BASE_URL ?? 'https://integrate.api.nvidia.c
 const MODEL = process.env.COPILOT_MODEL ?? 'openai/gpt-oss-120b';
 
 // Internal Python API
-const PYTHON_API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://web-production-44bca.up.railway.app/';
+const PYTHON_API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'https://web-production-44bca.up.railway.app';
 
 /* ── System Prompts ───────────────────────────────────── */
 const AML_SYSTEM_PROMPT = `You are Falcon Copilot, an expert Anti-Money Laundering (AML) analyst AI assistant embedded in the Vigilora AML Risk Intelligence Dashboard.
